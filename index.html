@@ -48,9 +48,10 @@ nav div{flex:1;text-align:center;font-size:12px;color:#999}nav b{display:block;f
 @keyframes sp{to{transform:rotate(360deg)}}
 </style></head><body>
 
-<div id="splash" class="screen on"><div class="logo">Dosti Line</div><div class="tag">Every moment with friends</div><div class="bar"><i></i></div></div>
+<div id="splash" class="screen on"><div class="logo">Dosti Line</div><div class="tag">English Version 3</div><div class="bar"><i></i></div></div>
 
-<div id="auth" class="screen"><div class="logo" style="text-align:center;font-size:42px;margin-bottom:20px">Dosti Line</div>
+<div id="auth" class="screen"><div class="logo" style="text-align:center;font-size:42px;margin-bottom:6px">Dosti Line</div>
+<p style="text-align:center;color:#888;margin-bottom:18px">English Version 3</p>
 <div class="card"><h2 id="aTitle">Welcome back</h2>
 <input id="aName" placeholder="Your name" style="display:none">
 <input id="aEmail" type="email" placeholder="Email">
@@ -142,11 +143,11 @@ function renderFeed(){
   <div class="name">${esc(p.name||"Friend")}</div>
   ${p.uid!==me.uid?`<button class="fbtn ${fol?"on":""}" onclick="follow('${p.uid}',this)">${fol?"Following":"Follow"}</button>`:""}
   </div><div class="cap">${esc(p.caption||"")}</div>
-  <div style="color:#bbb;font-size:13px;margin-top:5px">👁 ${num(p.views)} views</div></div>
+  <div style="color:#bbb;font-size:13px;margin-top:5px">Views: ${num(p.views)}</div></div>
   <div class="acts">
    <div><div class="act" onclick="like('${p.id}',this.closest('.post'))">${liked.has(p.id)?"❤️":"🤍"}</div>${num(p.likes)}</div>
    <div><div class="act" onclick="comment('${p.id}')">💬</div>${(p.comments||[]).length}</div>
-   <div><div class="act" onclick="share()">↗️</div>Share</div>
+   <div><div class="act" onclick="share()">Share</div></div>
   </div></div>`}).join("");
  watchVideos();
 }
@@ -196,7 +197,7 @@ $("file").onchange=async e=>{
   const j=await r.json();if(!j.secure_url)throw 0;
   await db.collection("posts").add({url:j.secure_url,type:f.type.startsWith("video")?"video":"image",
    caption:cap,uid:me.uid,name:me.displayName||"Friend",likes:0,views:0,comments:[],created:Date.now()});
-  toast("Video posted 🎉");showFeed();
+  toast("Video posted");showFeed();
  }catch(_){toast("Upload failed, check internet and try again")}
  e.target.value="";
 };
@@ -223,14 +224,14 @@ function showPage(k){
     <div><b>${num(t.likes)}</b><small>Likes</small></div>
     <div><b>${num(t.views)}</b><small>Views</small></div>
    </div>
-   <div class="grid">${t.mine.map(x=>`<div>${x.type==="video"?`<video src="${x.url}" muted></video>`:`<img src="${x.url}">`}<span>👁 ${num(x.views)}</span></div>`).join("")}</div>
+   <div class="grid">${t.mine.map(x=>`<div>${x.type==="video"?`<video src="${x.url}" muted></video>`:`<img src="${x.url}">`}<span>Views: ${num(x.views)}</span></div>`).join("")}</div>
    ${t.mine.length?"":'<p style="text-align:center;color:#888;margin-top:30px">No posts yet</p>'}`;
  }else if(k==="money"){
   const ok=t.followers>=1000&&t.views>=5000000&&t.likes>=5000;
   const bar=(label,now,goal)=>`<div class="mrow"><span>${label}</span><b>${num(now)} / ${num(goal)}</b></div>
    <div class="prog"><i style="width:${Math.min(100,now/goal*100)}%"></i></div>`;
   p.innerHTML=`<h2 style="text-align:left;padding-top:34px">Monetization</h2>
-   <div class="mcard"><b style="font-size:18px">${ok?"Congratulations, you are eligible 🎉":"Complete these to earn money"}</b>
+   <div class="mcard"><b style="font-size:18px">${ok?"Congratulations, you are eligible":"Complete these to earn money"}</b>
    ${bar("Followers",t.followers,1000)}
    ${bar("Views",t.views,5000000)}
    ${bar("Likes",t.likes,5000)}
@@ -243,7 +244,7 @@ function showPage(k){
 }
 async function applyMoney(){
  try{await db.collection("users").doc(me.uid).update({moneyApplied:Date.now()});
- toast("Application sent 🎉")}catch(e){toast("Application failed")}
+ toast("Application sent")}catch(e){toast("Application failed")}
 }
 async function searchUsers(q){
  q=q.trim();if(!q){$("res").innerHTML="";return}
