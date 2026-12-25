@@ -1,98 +1,232 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dosti Line</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<title>Dost Line</title>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f4f6fb;padding-bottom:78px}
-.wrap{max-width:540px;margin:auto;padding:12px}
-.card{background:#fff;padding:16px;border-radius:18px;margin:12px 0;box-shadow:0 4px 18px #0001}
-.logo{width:74px;height:74px;border-radius:22px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:32px;font-weight:bold;display:flex;align-items:center;justify-content:center;margin:18px auto 6px}
-h1{text-align:center;color:#6d28d9;margin:4px}.sub{text-align:center;color:#777}
-input,textarea,button{width:100%;padding:13px;margin:6px 0;border-radius:12px;border:1px solid #ddd;font-size:16px}
-button{background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;border:0;font-weight:bold}
-button:disabled{background:#aaa}.white{background:#fff;color:#6d28d9;border:1px solid #ddd}
-.top{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px 16px;border-radius:0 0 18px 18px;position:sticky;top:0;z-index:5}
-.top b{font-size:24px;color:#6d28d9}.stories{display:flex;gap:14px;overflow:auto;padding:14px 2px}
-.story{text-align:center;font-size:12px;min-width:64px}.circle{width:62px;height:62px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ec4899,#7c3aed,#2563eb)}
-.circle div{width:100%;height:100%;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;color:#6d28d9}
-.post{background:#fff;border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 4px 18px #0001}
-.post img,.post video{width:100%;border-radius:14px;margin:8px 0}small{color:#777}
-.row{display:flex;gap:8px}.row button{flex:1}
-.bar{background:#eee;height:12px;border-radius:10px;overflow:hidden}.fill{background:#22c55e;height:100%}
-.msg{background:#eef2ff;padding:9px;border-radius:12px}
-.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;box-shadow:0 -3px 18px #0002;z-index:9}
-.nav button{background:#fff;color:#555;border-radius:0;margin:0;padding:10px 2px;font-size:13px}
-.nav button.active{color:#6d28d9}.section{display:none}.section.active{display:block}
-.avatar{width:82px;height:82px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:34px;font-weight:bold;display:flex;align-items:center;justify-content:center;margin:auto}
-.center{text-align:center}
+:root{--bg:#0f0c1d;--card:#1c1832;--text:#fff;--muted:#a9a3c4;--grad:linear-gradient(135deg,#ff4f8b,#8b5cf6,#22d3ee)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:var(--bg);color:var(--text)}
+.wrap{max-width:480px;margin:auto;padding:16px 16px 90px}
+.logo{font-size:28px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:16px}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:14px}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #38325c;background:#14112a;color:#fff;font-size:16px}
+button{border:0;border-radius:12px;padding:11px 16px;color:#fff;background:#322c55;font-size:15px;cursor:pointer}
+.main{background:var(--grad);width:100%;font-weight:700;margin-top:8px}
+video{width:100%;max-height:70vh;border-radius:14px;background:#000}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.muted{color:var(--muted);font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#171330;border-top:1px solid #322c55}
+nav button{flex:1;max-width:96px;background:none;padding:10px 2px;font-size:12px;color:var(--muted)}
+nav button.on{color:#ff6fa5;font-weight:700}
+.shorts{height:calc(100vh - 160px);overflow-y:auto;scroll-snap-type:y mandatory}
+.shorts .card{scroll-snap-align:start;min-height:100%}
+.shorts video{height:65vh;object-fit:contain}
+.bar{height:10px;background:#322c55;border-radius:9px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--grad)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div id="authBox" class="card">
-<div class="logo">DL</div><h1>Dosti Line</h1><p class="sub">Connect with your friends</p>
-<input id="name" placeholder="Your Name">
-<input id="email" placeholder="Email">
-<input id="pass" type="password" placeholder="Password">
-<button onclick="signup()">Create Account</button>
-<button class="white" onclick="login()">Login</button>
+  <div class="logo">💬 Dost Line</div>
+  <div id="page"></div>
 </div>
-<div id="appBox" style="display:none">
-<div class="top"><b>Dosti Line</b><span>🔔 💬</span></div>
-<div id="home" class="section active">
-<div class="stories" id="stories"></div>
-<h3>Home Feed</h3><div id="posts"></div>
-</div>
-<div id="chat" class="section"><div class="card"><h3>Chat</h3><div id="msgs"></div>
-<input id="msgText" placeholder="Write a message..."><button onclick="sendMsg()">Send Message</button></div></div>
-<div id="upload" class="section"><div class="card"><h3>Upload Post</h3>
-<textarea id="postText" placeholder="Write a post..."></textarea>
-<input id="file" type="file" accept="image/*,video/*">
-<button id="postBtn" onclick="addPost()">Upload Post</button></div></div>
-<div id="channel" class="section"><div class="card center">
-<div class="avatar" id="avatar">D</div><h2 id="me"></h2><p id="stats"></p>
-<button class="white" onclick="auth.signOut()">Logout</button></div>
-<h3>My Channel</h3><div id="myPosts"></div></div>
-<div id="moneyPage" class="section"><div class="card"><h3>Monetization</h3>
-<div id="money"></div>
-<button id="applyBtn" onclick="applyMoney()" disabled>Apply for Monetization</button>
-<p id="moneyMsg"></p></div></div>
-</div>
-<p id="err" style="color:red"></p>
-</div>
-<div class="nav" id="nav" style="display:none">
-<button class="active" onclick="showPage('home',this)">🏠<br>Home</button>
-<button onclick="showPage('chat',this)">💬<br>Chat</button>
-<button onclick="showPage('upload',this)">➕<br>Upload</button>
-<button onclick="showPage('channel',this)">👤<br>Channel</button>
-<button onclick="showPage('moneyPage',this)">💰<br>Money</button>
-</div>
+<nav id="nav" hidden></nav>
+
 <script>
-const firebaseConfig={apiKey:"AIzaSyDs5r7BGMt2rz-vmfGoby5sntzZ466jt5o",authDomain:"dosti-line.firebaseapp.com",projectId:"dosti-line",storageBucket:"dosti-line.firebasestorage.app",messagingSenderId:"208928080939",appId:"1:208928080939:web:eef44052ae7cb71394566e",measurementId:"G-BX4FXQF6SG"};
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
-let user=null,myData={},allPosts=[];
-const val=id=>document.getElementById(id).value.trim();
-function showErr(e){err.textContent=e.message}
-function showPage(id,btn){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');window.scrollTo(0,0)}
-async function signup(){try{let r=await auth.createUserWithEmailAndPassword(val('email'),val('pass'));await db.collection('users').doc(r.user.uid).set({name:val('name')||val('email'),email:val('email'),followers:[],following:[]})}catch(e){showErr(e)}}
-async function login(){try{await auth.signInWithEmailAndPassword(val('email'),val('pass'))}catch(e){showErr(e)}}
-auth.onAuthStateChanged(u=>{user=u;authBox.style.display=u?'none':'block';appBox.style.display=u?'block':'none';nav.style.display=u?'flex':'none';if(u){db.collection('users').doc(u.uid).onSnapshot(d=>{myData=d.exists?d.data():{name:u.email,followers:[]};user.myName=myData.name||u.email;me.textContent=user.myName;avatar.textContent=user.myName[0].toUpperCase();updateStats()});loadPosts();loadMsgs()}});
-function updateStats(){if(!user)return;let followers=(myData.followers||[]).length,mine=allPosts.filter(p=>p.uid===user.uid),views=mine.reduce((a,p)=>a+(p.views||[]).length,0),likes=mine.reduce((a,p)=>a+(p.likes||[]).length,0);stats.textContent=`Followers: ${followers} | Views: ${views} | Likes: ${likes}`;let row=(t,v,m)=>`<p>${t}: ${v} / ${m}</p><div class="bar"><div class="fill" style="width:${Math.min(100,v/m*100)}%"></div></div>`;money.innerHTML=row('Followers',followers,1000)+row('Views',views,1000000)+row('Likes',likes,5000);applyBtn.disabled=!(followers>=1000&&views>=1000000&&likes>=5000)}
-async function applyMoney(){await db.collection('monetizationRequests').doc(user.uid).set({name:user.myName,email:user.email,time:Date.now(),status:'pending'});moneyMsg.textContent='Application sent successfully'}
-async function addPost(){try{postBtn.disabled=true;postBtn.textContent='Uploading...';let f=file.files[0],mediaUrl='',mediaType='';if(f){mediaType=f.type.startsWith('video')?'video':'image';let ref=storage.ref('posts/'+user.uid+'/'+Date.now()+'_'+f.name);await ref.put(f);mediaUrl=await ref.getDownloadURL()}if(val('postText')||mediaUrl){await db.collection('posts').add({text:val('postText'),mediaUrl,mediaType,name:user.myName,uid:user.uid,likes:[],views:[],time:Date.now()});postText.value='';file.value='';alert('Post uploaded')}}catch(e){showErr(e)}postBtn.disabled=false;postBtn.textContent='Upload Post'}
-function postHtml(d){let p=d.data(),media=p.mediaType==='video'?`<video controls src="${p.mediaUrl}"></video>`:p.mediaUrl?`<img src="${p.mediaUrl}">`:'';return `<div class="post"><b>${p.name}</b><p>${p.text||''}</p>${media}<small>${(p.likes||[]).length} Likes | ${(p.views||[]).length} Views</small><div class="row"><button onclick="likePost('${d.id}')">❤️ Like</button>${p.uid!==user.uid?`<button onclick="followUser('${p.uid}')">Follow</button>`:''}</div></div>`}
-function loadPosts(){db.collection('posts').orderBy('time','desc').onSnapshot(s=>{allPosts=s.docs.map(d=>({id:d.id,...d.data()}));posts.innerHTML=s.docs.map(postHtml).join('')||'<div class="card">No posts yet</div>';myPosts.innerHTML=s.docs.filter(d=>d.data().uid===user.uid).map(postHtml).join('')||'<div class="card">No posts yet</div>';let names=[...new Set(allPosts.map(p=>p.name))];stories.innerHTML=names.map(n=>`<div class="story"><div class="circle"><div>${n[0].toUpperCase()}</div></div>${n}</div>`).join('');s.docs.forEach(d=>{let p=d.data();if(p.uid!==user.uid&&!(p.views||[]).includes(user.uid))d.ref.update({views:firebase.firestore.FieldValue.arrayUnion(user.uid)})});updateStats()},showErr)}
-async function likePost(id){let ref=db.collection('posts').doc(id),d=await ref.get(),likes=d.data().likes||[];likes=likes.includes(user.uid)?likes.filter(x=>x!=user.uid):[...likes,user.uid];await ref.update({likes})}
-async function followUser(uid){await db.collection('users').doc(uid).update({followers:firebase.firestore.FieldValue.arrayUnion(user.uid)});await db.collection('users').doc(user.uid).update({following:firebase.firestore.FieldValue.arrayUnion(uid)});alert('Following successfully')}
-async function sendMsg(){if(!val('msgText'))return;await db.collection('messages').add({text:val('msgText'),name:user.myName,uid:user.uid,time:Date.now()});msgText.value=''}
-function loadMsgs(){db.collection('messages').orderBy('time','asc').limitToLast(50).onSnapshot(s=>{msgs.innerHTML=s.docs.map(d=>{let m=d.data();return `<p class="msg"><b>${m.name}:</b> ${m.text}</p>`}).join('')},showErr)}
+// ---------- Data ----------
+const GOAL = { followers: 1000, views: 5000000, likes: 10000 };
+let data = { users: {}, videos: [], me: null };
+try { data = JSON.parse(localStorage.getItem('dostline')) || data; } catch (e) {}
+const save = () => { try { localStorage.setItem('dostline', JSON.stringify(data)); } catch (e) {} };
+
+// Video files are stored in IndexedDB
+const memory = {};
+let db = null;
+const openDB = () => new Promise(done => {
+  try {
+    const r = indexedDB.open('dostline', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('files');
+    r.onsuccess = () => { db = r.result; done(); };
+    r.onerror = () => done();
+  } catch (e) { done(); }
+});
+const putFile = (id, file) => new Promise((ok, fail) => {
+  if (!db) { memory[id] = file; return ok(); }
+  const t = db.transaction('files', 'readwrite');
+  t.objectStore('files').put(file, id);
+  t.oncomplete = ok;
+  t.onerror = t.onabort = fail;
+});
+const getFile = id => new Promise(ok => {
+  if (!db) return ok(memory[id]);
+  const r = db.transaction('files').objectStore('files').get(id);
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => ok();
+});
+
+// ---------- Helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+async function hash(text) {
+  if (window.crypto && crypto.subtle) {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 0;
+  for (const c of text) h = (h * 31 + c.charCodeAt(0)) | 0;
+  return String(h);
+}
+
+// ---------- Account ----------
+function authPage(login) {
+  $('#nav').hidden = true;
+  $('#page').innerHTML = `<div class="card">
+    <h2>${login ? 'Log in' : 'Create a new account'}</h2>
+    <input id="u" placeholder="Username">
+    <input id="p" type="password" placeholder="Password (at least 6 characters)">
+    <button class="main" id="go">${login ? 'Log in' : 'Create account'}</button>
+    <button class="main" id="swap" style="background:#322c55">${login ? 'I need a new account' : 'I already have an account'}</button>
+  </div>`;
+  $('#swap').onclick = () => authPage(!login);
+  $('#go').onclick = async () => {
+    const name = $('#u').value.trim().toLowerCase(), pass = $('#p').value;
+    if (!name || pass.length < 6) return alert('Enter a username and a password of at least 6 characters');
+    const h = await hash(pass), key = '@' + name;
+    if (login) {
+      if (!data.users[key] || data.users[key].pass !== h) return alert('Wrong username or password');
+    } else {
+      if (data.users[key]) return alert('This username is already taken');
+      data.users[key] = { pass: h, followers: [], monetized: false };
+    }
+    data.me = key; save(); show('home');
+  };
+}
+
+// ---------- Video card ----------
+function videoCard(v) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  const draw = () => {
+    const liked = v.likes.includes(data.me);
+    const following = data.users[v.owner].followers.includes(data.me);
+    el.querySelector('.info').innerHTML = `<b>${esc(v.title)}</b>
+      <div class="muted">${esc(v.owner)} · ${v.views} views</div>
+      <div class="row">
+        <button class="like">${liked ? '❤️' : '🤍'} ${v.likes.length}</button>
+        ${v.owner === data.me
+          ? '<button class="del">🗑️ Delete</button>'
+          : `<button class="follow">${following ? '✓ Following' : '+ Follow'}</button>`}
+      </div>`;
+    const toggle = list => {
+      const i = list.indexOf(data.me);
+      i < 0 ? list.push(data.me) : list.splice(i, 1);
+      save(); draw();
+    };
+    el.querySelector('.like').onclick = () => toggle(v.likes);
+    const f = el.querySelector('.follow');
+    if (f) f.onclick = () => toggle(data.users[v.owner].followers);
+    const d = el.querySelector('.del');
+    if (d) d.onclick = () => {
+      if (!confirm('Delete this video?')) return;
+      data.videos = data.videos.filter(x => x.id !== v.id);
+      if (db) db.transaction('files', 'readwrite').objectStore('files').delete(v.id);
+      save(); el.remove();
+    };
+  };
+  el.innerHTML = '<video controls playsinline preload="metadata"></video><div class="info"></div>';
+  const video = el.querySelector('video');
+  getFile(v.id).then(f => { if (f) video.src = URL.createObjectURL(f); });
+  let counted = false;
+  video.onplay = () => {
+    document.querySelectorAll('video').forEach(x => { if (x !== video) x.pause(); });
+    if (!counted && v.owner !== data.me) { counted = true; v.views++; save(); draw(); }
+  };
+  draw();
+  return el;
+}
+function list(target, videos, empty) {
+  target.innerHTML = videos.length ? '' : `<div class="card muted">${empty}</div>`;
+  videos.forEach(v => target.appendChild(videoCard(v)));
+}
+
+// ---------- Pages ----------
+const pages = {
+  home(p) {
+    list(p, [...data.videos].reverse(), 'No videos yet. Upload the first one!');
+  },
+  shorts(p) {
+    p.innerHTML = '<div class="shorts"></div>';
+    list(p.firstChild, data.videos.filter(v => v.short).reverse(), 'No short videos yet');
+  },
+  upload(p) {
+    p.innerHTML = `<div class="card"><h2>Upload a video</h2>
+      <input id="title" placeholder="Video title">
+      <input id="file" type="file" accept="video/*">
+      <select id="type"><option value="">Long video</option><option value="1">Short video</option></select>
+      <button class="main" id="up">⬆️ Upload</button>
+      <p class="muted" id="space"></p></div>`;
+    if (navigator.storage && navigator.storage.estimate)
+      navigator.storage.estimate().then(s => {
+        const el = $('#space');
+        if (el) el.textContent = 'Free space: about ' + ((s.quota - s.usage) / 1e9).toFixed(1) + ' GB';
+      });
+    $('#up').onclick = async () => {
+      const file = $('#file').files[0], title = $('#title').value.trim();
+      if (!file || !title) return alert('Enter a title and choose a video');
+      const id = 'v' + Date.now(), short = !!$('#type').value;
+      $('#up').disabled = true;
+      $('#up').textContent = 'Uploading...';
+      try { await putFile(id, file); }
+      catch (e) { alert('Not enough space. Choose a smaller video.'); return show('upload'); }
+      data.videos.push({ id, title, short, owner: data.me, views: 0, likes: [] });
+      save(); show(short ? 'shorts' : 'home');
+    };
+  },
+  search(p) {
+    p.innerHTML = '<input id="q" placeholder="🔍 Search videos or users"><div id="res"></div>';
+    const run = () => {
+      const q = $('#q').value.trim().toLowerCase();
+      list($('#res'), data.videos.filter(v => (v.title + ' ' + v.owner).toLowerCase().includes(q)), 'Nothing found');
+    };
+    $('#q').oninput = run; run();
+  },
+  account(p) {
+    const user = data.users[data.me];
+    const mine = data.videos.filter(v => v.owner === data.me);
+    const now = {
+      followers: user.followers.length,
+      views: mine.reduce((s, v) => s + v.views, 0),
+      likes: mine.reduce((s, v) => s + v.likes.length, 0)
+    };
+    const label = { followers: 'Followers', views: 'Views', likes: 'Likes' };
+    const ready = Object.keys(GOAL).every(k => now[k] >= GOAL[k]);
+    p.innerHTML = `<div class="card"><h2>${esc(data.me)}</h2><div class="muted">${mine.length} videos</div></div>
+      <div class="card"><h3>💰 Monetization</h3><br>
+        ${Object.keys(GOAL).map(k => `<div>${label[k]}: ${now[k].toLocaleString('en-US')} / ${GOAL[k].toLocaleString('en-US')}</div>
+          <div class="bar"><i style="width:${Math.min(100, now[k] / GOAL[k] * 100)}%"></i></div>`).join('')}
+        <button class="main" id="mon" ${ready && !user.monetized ? '' : 'disabled style="opacity:.5"'}>
+          ${user.monetized ? '✅ Application recorded' : ready ? 'Apply for monetization' : '🔒 Reach all three goals'}</button>
+      </div>
+      <button class="main" id="out">Log out</button>
+      <div id="mine" style="margin-top:14px"></div>`;
+    $('#mon').onclick = () => { user.monetized = true; save(); show('account'); };
+    $('#out').onclick = () => { data.me = null; save(); authPage(true); };
+    list($('#mine'), mine, 'You have not uploaded any videos yet');
+  }
+};
+
+const tabs = [['home','🏠','Home'],['shorts','🎬','Shorts'],['upload','➕','Upload'],['search','🔍','Search'],['account','👤','Account']];
+function show(name) {
+  $('#nav').hidden = false;
+  $('#nav').innerHTML = tabs.map(t => `<button data-p="${t[0]}" class="${t[0] === name ? 'on' : ''}">${t[1]}<br>${t[2]}</button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.p));
+  pages[name]($('#page'));
+  window.scrollTo(0, 0);
+}
+
+openDB().then(() => data.me && data.users[data.me] ? show('home') : authPage(false));
 </script>
 </body>
 </html>
