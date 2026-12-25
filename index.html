@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,79 +7,66 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <style>
-body{font-family:sans-serif;background:#f0f2f5;margin:0;padding:12px}
-.box{background:#fff;padding:15px;border-radius:12px;margin:10px auto;max-width:520px}
-input,textarea,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ccc;box-sizing:border-box}
-button{background:#1877f2;color:#fff;border:0;font-weight:bold}
-button:disabled{background:#999}
-.post{border-top:1px solid #eee;padding:10px 0}
-small{color:#666}
-.bar{background:#eee;height:12px;border-radius:10px;overflow:hidden}
-.fill{background:#42b883;height:100%}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:linear-gradient(135deg,#6a11cb,#2575fc);min-height:100vh;padding:14px}
+.box{background:#fff;padding:18px;border-radius:18px;margin:12px auto;max-width:540px;box-shadow:0 8px 30px #0003}
+h1{text-align:center;color:#2575fc;margin:5px}h3{color:#333}
+input,textarea,button{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #ddd;font-size:16px}
+button{background:linear-gradient(90deg,#6a11cb,#2575fc);color:#fff;border:0;font-weight:bold}
+button:disabled{background:#aaa}.post{border-top:1px solid #eee;padding:14px 0}
+.post img,.post video{width:100%;border-radius:12px;margin:8px 0}small{color:#777}
+.bar{background:#eee;height:12px;border-radius:10px;overflow:hidden}.fill{background:#22c55e;height:100%}
+.row{display:flex;gap:8px}.row button{flex:1}.msg{background:#f1f5ff;padding:8px;border-radius:10px}
 </style>
 </head>
 <body>
 <div class="box">
-<h2>Dosti Line</h2>
+<h1>Dosti Line</h1>
 <div id="authBox">
-<input id="name" placeholder="نام">
-<input id="email" placeholder="ای میل">
-<input id="pass" type="password" placeholder="پاس ورڈ">
-<button onclick="signup()">اکاؤنٹ بناؤ</button>
-<button onclick="login()">لاگ ان</button>
+<input id="name" placeholder="Your Name">
+<input id="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="signup()">Create Account</button>
+<button onclick="login()">Login</button>
 </div>
 <div id="appBox" style="display:none">
-<h3 id="me"></h3>
-<p id="stats"></p>
-<button onclick="auth.signOut()">لاگ آؤٹ</button>
-<div class="box" style="background:#f8f9ff">
-<h3>Monetization</h3>
-<div id="money"></div>
-<button id="applyBtn" onclick="applyMoney()" disabled>Monetization کے لیے درخواست دو</button>
-<p id="moneyMsg"></p>
-</div>
-<textarea id="postText" placeholder="پوسٹ لکھو"></textarea>
-<button onclick="addPost()">پوسٹ کرو</button>
-<h3>سب کی پوسٹس</h3>
-<div id="posts"></div>
-<h3>میرا چینل</h3>
-<div id="myPosts"></div>
-<h3>چیٹ</h3>
-<div id="msgs"></div>
-<input id="msgText" placeholder="پیغام لکھو">
-<button onclick="sendMsg()">بھیجو</button>
+<h3 id="me"></h3><p id="stats"></p>
+<button onclick="auth.signOut()">Logout</button>
+<div class="box" style="box-shadow:none;background:#f8f9ff">
+<h3>Monetization</h3><div id="money"></div>
+<button id="applyBtn" onclick="applyMoney()" disabled>Apply for Monetization</button>
+<p id="moneyMsg"></p></div>
+<textarea id="postText" placeholder="Write a post..."></textarea>
+<input id="file" type="file" accept="image/*,video/*">
+<button id="postBtn" onclick="addPost()">Upload Post</button>
+<h3>Home Feed</h3><div id="posts"></div>
+<h3>My Channel</h3><div id="myPosts"></div>
+<h3>Chat</h3><div id="msgs"></div>
+<input id="msgText" placeholder="Write a message...">
+<button onclick="sendMsg()">Send Message</button>
 </div>
 <p id="err" style="color:red"></p>
 </div>
 <script>
 const firebaseConfig={apiKey:"AIzaSyDs5r7BGMt2rz-vmfGoby5sntzZ466jt5o",authDomain:"dosti-line.firebaseapp.com",projectId:"dosti-line",storageBucket:"dosti-line.firebasestorage.app",messagingSenderId:"208928080939",appId:"1:208928080939:web:eef44052ae7cb71394566e",measurementId:"G-BX4FXQF6SG"};
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore();
+const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
 let user=null,myData={},allPosts=[];
 const val=id=>document.getElementById(id).value.trim();
 function showErr(e){document.getElementById('err').textContent=e.message}
 async function signup(){try{let r=await auth.createUserWithEmailAndPassword(val('email'),val('pass'));await db.collection('users').doc(r.user.uid).set({name:val('name')||val('email'),email:val('email'),followers:[],following:[]})}catch(e){showErr(e)}}
 async function login(){try{await auth.signInWithEmailAndPassword(val('email'),val('pass'))}catch(e){showErr(e)}}
-auth.onAuthStateChanged(u=>{user=u;document.getElementById('authBox').style.display=u?'none':'block';document.getElementById('appBox').style.display=u?'block':'none';if(u){db.collection('users').doc(u.uid).onSnapshot(d=>{myData=d.exists?d.data():{name:u.email,followers:[]};user.myName=myData.name||u.email;document.getElementById('me').textContent=user.myName;updateStats()});loadPosts();loadMsgs()}});
-function updateStats(){
-let followers=(myData.followers||[]).length;
-let mine=allPosts.filter(p=>p.uid===user.uid);
-let views=mine.reduce((a,p)=>a+(p.views||[]).length,0);
-let likes=mine.reduce((a,p)=>a+(p.likes||[]).length,0);
-document.getElementById('stats').textContent=`فالوورز: ${followers} | ویوز: ${views} | لائکس: ${likes}`;
-let row=(t,v,m)=>`<p>${t}: ${v} / ${m}</p><div class="bar"><div class="fill" style="width:${Math.min(100,v/m*100)}%"></div></div>`;
-document.getElementById('money').innerHTML=row('فالوورز',followers,1000)+row('ویوز',views,1000000)+row('لائکس',likes,5000);
-document.getElementById('applyBtn').disabled=!(followers>=1000&&views>=1000000&&likes>=5000);
-}
-async function applyMoney(){await db.collection('monetizationRequests').doc(user.uid).set({name:user.myName,email:user.email,time:Date.now(),status:'pending'});document.getElementById('moneyMsg').textContent='درخواست بھیج دی گئی ہے'}
-async function addPost(){if(!val('postText'))return;await db.collection('posts').add({text:val('postText'),name:user.myName,uid:user.uid,likes:[],views:[],time:Date.now()});document.getElementById('postText').value=''}
-function postHtml(d){let p=d.data();return `<div class="post"><b>${p.name}</b><br>${p.text}<br><small>${(p.likes||[]).length} لائک | ${(p.views||[]).length} ویوز</small><button onclick="likePost('${d.id}')">لائک</button>${p.uid!==user.uid?`<button onclick="followUser('${p.uid}')">Follow</button>`:''}</div>`}
-function loadPosts(){db.collection('posts').orderBy('time','desc').onSnapshot(s=>{allPosts=s.docs.map(d=>({id:d.id,...d.data()}));document.getElementById('posts').innerHTML=s.docs.map(postHtml).join('');document.getElementById('myPosts').innerHTML=s.docs.filter(d=>d.data().uid===user.uid).map(postHtml).join('')||'ابھی کوئی پوسٹ نہیں';s.docs.forEach(d=>{let p=d.data();if(p.uid!==user.uid&&!(p.views||[]).includes(user.uid))d.ref.update({views:firebase.firestore.FieldValue.arrayUnion(user.uid)})});updateStats()})}
+auth.onAuthStateChanged(u=>{user=u;authBox.style.display=u?'none':'block';appBox.style.display=u?'block':'none';if(u){db.collection('users').doc(u.uid).onSnapshot(d=>{myData=d.exists?d.data():{name:u.email,followers:[]};user.myName=myData.name||u.email;me.textContent=user.myName;updateStats()});loadPosts();loadMsgs()}});
+function updateStats(){if(!user)return;let followers=(myData.followers||[]).length,mine=allPosts.filter(p=>p.uid===user.uid),views=mine.reduce((a,p)=>a+(p.views||[]).length,0),likes=mine.reduce((a,p)=>a+(p.likes||[]).length,0);stats.textContent=`Followers: ${followers} | Views: ${views} | Likes: ${likes}`;let row=(t,v,m)=>`<p>${t}: ${v} / ${m}</p><div class="bar"><div class="fill" style="width:${Math.min(100,v/m*100)}%"></div></div>`;money.innerHTML=row('Followers',followers,1000)+row('Views',views,1000000)+row('Likes',likes,5000);applyBtn.disabled=!(followers>=1000&&views>=1000000&&likes>=5000)}
+async function applyMoney(){await db.collection('monetizationRequests').doc(user.uid).set({name:user.myName,email:user.email,time:Date.now(),status:'pending'});moneyMsg.textContent='Application sent successfully'}
+async function addPost(){try{postBtn.disabled=true;postBtn.textContent='Uploading...';let f=file.files[0],mediaUrl='',mediaType='';if(f){mediaType=f.type.startsWith('video')?'video':'image';let ref=storage.ref('posts/'+user.uid+'/'+Date.now()+'_'+f.name);await ref.put(f);mediaUrl=await ref.getDownloadURL()}if(!val('postText')&&!mediaUrl)return;await db.collection('posts').add({text:val('postText'),mediaUrl,mediaType,name:user.myName,uid:user.uid,likes:[],views:[],time:Date.now()});postText.value='';file.value=''}catch(e){showErr(e)}postBtn.disabled=false;postBtn.textContent='Upload Post'}
+function postHtml(d){let p=d.data(),media=p.mediaType==='video'?`<video controls src="${p.mediaUrl}"></video>`:p.mediaUrl?`<img src="${p.mediaUrl}">`:'';return `<div class="post"><b>${p.name}</b><p>${p.text||''}</p>${media}<small>${(p.likes||[]).length} Likes | ${(p.views||[]).length} Views</small><div class="row"><button onclick="likePost('${d.id}')">Like</button>${p.uid!==user.uid?`<button onclick="followUser('${p.uid}')">Follow</button>`:''}</div></div>`}
+function loadPosts(){db.collection('posts').orderBy('time','desc').onSnapshot(s=>{allPosts=s.docs.map(d=>({id:d.id,...d.data()}));posts.innerHTML=s.docs.map(postHtml).join('');myPosts.innerHTML=s.docs.filter(d=>d.data().uid===user.uid).map(postHtml).join('')||'No posts yet';s.docs.forEach(d=>{let p=d.data();if(p.uid!==user.uid&&!(p.views||[]).includes(user.uid))d.ref.update({views:firebase.firestore.FieldValue.arrayUnion(user.uid)})});updateStats()},showErr)}
 async function likePost(id){let ref=db.collection('posts').doc(id),d=await ref.get(),likes=d.data().likes||[];likes=likes.includes(user.uid)?likes.filter(x=>x!=user.uid):[...likes,user.uid];await ref.update({likes})}
-async function followUser(uid){await db.collection('users').doc(uid).update({followers:firebase.firestore.FieldValue.arrayUnion(user.uid)});await db.collection('users').doc(user.uid).update({following:firebase.firestore.FieldValue.arrayUnion(uid)});alert('Follow ہو گیا')}
-async function sendMsg(){if(!val('msgText'))return;await db.collection('messages').add({text:val('msgText'),name:user.myName,uid:user.uid,time:Date.now()});document.getElementById('msgText').value=''}
-function loadMsgs(){db.collection('messages').orderBy('time','asc').limitToLast(50).onSnapshot(s=>{document.getElementById('msgs').innerHTML=s.docs.map(d=>{let m=d.data();return `<p><b>${m.name}:</b> ${m.text}</p>`}).join('')})}
+async function followUser(uid){await db.collection('users').doc(uid).update({followers:firebase.firestore.FieldValue.arrayUnion(user.uid)});await db.collection('users').doc(user.uid).update({following:firebase.firestore.FieldValue.arrayUnion(uid)});alert('Following successfully')}
+async function sendMsg(){if(!val('msgText'))return;await db.collection('messages').add({text:val('msgText'),name:user.myName,uid:user.uid,time:Date.now()});msgText.value=''}
+function loadMsgs(){db.collection('messages').orderBy('time','asc').limitToLast(50).onSnapshot(s=>{msgs.innerHTML=s.docs.map(d=>{let m=d.data();return `<p class="msg"><b>${m.name}:</b> ${m.text}</p>`}).join('')},showErr)}
 </script>
 </body>
 </html>
