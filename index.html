@@ -1,141 +1,198 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="ur" dir="rtl"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Dosti Line</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#000;color:#fff;padding-bottom:72px}
-header{position:sticky;top:0;background:rgba(0,0,0,.92);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222;z-index:5}
-.logo{font-size:26px;font-weight:800;font-style:italic;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf);-webkit-background-clip:text;color:transparent}
-input,button{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #333;background:#121212;color:#fff;font-size:16px}
-button{background:linear-gradient(45deg,#fa7e1e,#d62976,#962fbf);border:0;font-weight:bold}
-.box{padding:18px}.card{background:#0d0d0d;border:1px solid #222;border-radius:18px;padding:18px;margin-top:24px}
-.post{border-bottom:1px solid #222;padding:14px 0}.post video,.post img{width:100%;aspect-ratio:4/5;object-fit:cover;background:#111}
-.head{display:flex;align-items:center;gap:10px;padding:0 14px 10px}.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(45deg,#fa7e1e,#d62976);display:flex;align-items:center;justify-content:center;font-weight:bold}
-.name{font-weight:bold}.cap{padding:10px 14px}.actions{display:flex;gap:8px;padding:0 14px}.actions button{background:#1c1c1c}
-.stories{display:flex;gap:14px;overflow-x:auto;padding:14px}.story{text-align:center;font-size:12px}.ring{width:62px;height:62px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#feda75,#d62976,#962fbf)}
-.ring div{width:100%;height:100%;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center;font-size:22px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;z-index:5}
-nav button{background:none;font-size:13px;margin:0;border-radius:0;padding:10px 2px}nav b{display:block;font-size:22px}
-.hide{display:none}#msg{color:#ff5555;padding:0 16px}.bar{height:6px;background:#222;border-radius:9px;overflow:hidden}.bar div{height:100%;width:0;background:#d62976}
-</style>
-</head>
-<body>
-<header><div class="logo">Dosti Line</div><div>♡ ✉</div></header>
-<div id="msg"></div>
+*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
+body{background:#000;color:#fff;overflow:hidden}
+.screen{display:none;height:100dvh}.screen.on{display:flex;flex-direction:column}
+#splash{align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2b0a3d,#000 70%)}
+.logo{font-size:52px;font-weight:900;background:linear-gradient(45deg,#ff2e7e,#ff8a00,#ffe600);-webkit-background-clip:text;color:transparent}
+.tag{color:#aaa;margin-top:6px}.bar{width:150px;height:4px;background:#222;border-radius:9px;margin-top:35px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff2e7e,#ff8a00);animation:ld 1.6s forwards}
+@keyframes ld{to{width:100%}}
+#auth{padding:24px;justify-content:center;background:radial-gradient(circle at 50% 0,#2b0a3d,#000 60%)}
+.card{background:#111;border:1px solid #262626;border-radius:22px;padding:22px}
+h2{text-align:center;margin-bottom:16px}input{width:100%;padding:14px;margin:7px 0;border-radius:13px;border:1px solid #333;background:#1a1a1a;color:#fff;font-size:16px}
+.btn{width:100%;padding:15px;border:0;border-radius:13px;background:linear-gradient(45deg,#ff2e7e,#ff8a00);color:#fff;font-size:17px;font-weight:800;margin-top:10px}
+.ghost{background:#222}.link{color:#ff8a00;text-align:center;margin-top:14px}
+#feed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory}
+.post{height:100%;scroll-snap-align:start;position:relative;background:#000}
+.post video,.post img{width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.info{position:absolute;bottom:18px;right:14px;left:78px}
+.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(45deg,#ff2e7e,#ff8a00);display:grid;place-items:center;font-weight:900;font-size:20px;border:2px solid #fff}
+.row{display:flex;gap:10px;align-items:center}.name{font-weight:800}.cap{margin-top:8px;line-height:1.5}
+.acts{position:absolute;bottom:18px;left:10px;display:flex;flex-direction:column;gap:18px;text-align:center;font-size:13px}
+.act{font-size:34px;filter:drop-shadow(0 2px 6px #000)}.act.liked{transform:scale(1.15)}
+nav{display:flex;background:#0a0a0a;border-top:1px solid #222;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+nav div{flex:1;text-align:center;font-size:12px;color:#999}nav b{display:block;font-size:23px}
+.plus b{width:48px;height:32px;margin:auto;background:linear-gradient(45deg,#ff2e7e,#ff8a00);color:#fff;border-radius:10px;line-height:32px}
+.top{position:absolute;top:0;right:0;left:0;z-index:5;display:flex;justify-content:space-between;padding:14px;background:linear-gradient(rgba(0,0,0,.6),transparent);font-weight:900}
+#page{flex:1;overflow-y:auto;padding:18px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:16px}
+.grid div{aspect-ratio:3/4;background:#181818}.grid img,.grid video{width:100%;height:100%;object-fit:cover}
+#toast{position:fixed;bottom:95px;right:50%;transform:translateX(50%);background:#fff;color:#000;padding:10px 18px;border-radius:99px;font-weight:700;display:none;z-index:99;max-width:90%;text-align:center}
+#err{color:#ff5b5b;text-align:center;margin-top:10px;font-size:14px;line-height:1.6}
+.spin{width:38px;height:38px;border:4px solid #333;border-top-color:#ff2e7e;border-radius:50%;margin:40px auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style></head><body>
 
-<div id="auth" class="box"><div class="card">
-<h2>Welcome</h2>
-<input id="name" placeholder="Full name">
-<input id="email" placeholder="Email">
-<input id="pass" type="password" placeholder="Password">
-<button onclick="signup()">Create Account</button>
-<button onclick="login()">Log In</button>
-</div></div>
+<div id="splash" class="screen on"><div class="logo">Dosti Line</div><div class="tag">دوستوں کے ساتھ، ہر لمحہ</div><div class="bar"><i></i></div></div>
 
-<div id="app" class="hide">
-<div id="homePage">
-<div class="stories" id="stories"></div>
-<div id="home"></div>
-</div>
+<div id="auth" class="screen"><div class="logo" style="text-align:center;font-size:42px;margin-bottom:20px">Dosti Line</div>
+<div class="card"><h2 id="aTitle">واپسی پر خوش آمدید</h2>
+<input id="aName" placeholder="تمہارا نام" style="display:none">
+<input id="aEmail" type="email" placeholder="ای میل" dir="ltr">
+<input id="aPass" type="password" placeholder="پاس ورڈ" dir="ltr">
+<button class="btn" id="aBtn" onclick="doAuth()">لاگ اِن کرو</button>
+<div id="err"></div><div class="link" id="aSwitch" onclick="toggleAuth()">نیا اکاؤنٹ بناؤ</div></div></div>
 
-<div id="uploadPage" class="box hide">
-<h2>Create Post</h2>
-<input id="file" type="file" accept="video/*,image/*">
-<input id="caption" placeholder="Write a caption...">
-<div class="bar"><div id="prog"></div></div>
-<button onclick="uploadPost()">Share</button>
-<p id="upmsg"></p>
-</div>
+<div id="main" class="screen">
+<div style="flex:1;position:relative;display:flex;flex-direction:column;min-height:0">
+<div class="top"><span>Dosti Line</span><span onclick="logout()">باہر نکلو</span></div>
+<div id="feed"></div><div id="page" style="display:none"></div></div>
+<nav>
+<div onclick="showFeed()"><b>⌂</b>ہوم</div>
+<div onclick="showPage('search')"><b>⌕</b>تلاش</div>
+<div class="plus" onclick="pick()"><b>+</b>بناؤ</div>
+<div onclick="showPage('inbox')"><b>✉</b>پیغام</div>
+<div onclick="showPage('me')"><b>◉</b>میں</div>
+</nav></div>
 
-<div id="profilePage" class="box hide">
-<div class="avatar" style="width:76px;height:76px;font-size:30px" id="pavatar">D</div>
-<h2 id="pname"></h2><p id="pemail"></p>
-<button onclick="auth.signOut()">Log Out</button>
-<h3>My Posts</h3><div id="myposts"></div>
-</div>
-</div>
-
-<nav id="nav" class="hide">
-<button onclick="show('homePage')"><b>⌂</b>Home</button>
-<button onclick="show('uploadPage')"><b>＋</b>Create</button>
-<button onclick="show('profilePage')"><b>◉</b>Profile</button>
-</nav>
+<input type="file" id="file" accept="video/*,image/*" hidden>
+<div id="toast"></div>
 
 <script>
-// ===== FILL THESE ONLY =====
 const CLOUD_NAME="YAHAN_LIKHO";
 const UPLOAD_PRESET="YAHAN_LIKHO";
 firebase.initializeApp({
- apiKey:"YAHAN_LIKHO",
+ apiKey:"AIzaSyDs5r7BGMt2rz-vmfGoby5sntzZ466jt5o",
  authDomain:"dosti-line.firebaseapp.com",
  projectId:"dosti-line",
- appId:"YAHAN_LIKHO"
+ storageBucket:"dosti-line.firebasestorage.app",
+ messagingSenderId:"208928080939",
+ appId:"1:208928080939:web:eef44052ae7cb71394566e"
 });
-// ===========================
-
 const auth=firebase.auth(),db=firebase.firestore();
-let me=null;const $=id=>document.getElementById(id);
-function err(e){$("msg").innerText=e.message}
-async function signup(){try{
- let r=await auth.createUserWithEmailAndPassword($("email").value,$("pass").value);
- await r.user.updateProfile({displayName:$("name").value});
- await db.collection("users").doc(r.user.uid).set({name:$("name").value,email:$("email").value});
-}catch(e){err(e)}}
-async function login(){try{await auth.signInWithEmailAndPassword($("email").value,$("pass").value)}catch(e){err(e)}}
-auth.onAuthStateChanged(u=>{me=u;
- $("auth").classList.toggle("hide",!!u);$("app").classList.toggle("hide",!u);$("nav").classList.toggle("hide",!u);
- if(u){$("pname").innerText=u.displayName||"Friend";$("pemail").innerText=u.email;
- $("pavatar").innerText=(u.displayName||"D")[0].toUpperCase();loadPosts()}
+let me=null,signup=false,posts=[],liked=new Set();
+const $=id=>document.getElementById(id);
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2600)}
+function scr(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on")}
+function toggleAuth(){signup=!signup;$("aName").style.display=signup?"block":"none";
+ $("aTitle").textContent=signup?"نیا اکاؤنٹ بناؤ":"واپسی پر خوش آمدید";
+ $("aBtn").textContent=signup?"اکاؤنٹ بناؤ":"لاگ اِن کرو";
+ $("aSwitch").textContent=signup?"پہلے سے اکاؤنٹ ہے؟ لاگ اِن کرو":"نیا اکاؤنٹ بناؤ";$("err").textContent=""}
+async function doAuth(){
+ const email=$("aEmail").value.trim(),pass=$("aPass").value,name=$("aName").value.trim();
+ $("err").textContent="";$("aBtn").textContent="رکو...";
+ try{
+  if(signup){
+   if(!name)throw{code:"name"};
+   const c=await auth.createUserWithEmailAndPassword(email,pass);
+   await c.user.updateProfile({displayName:name});
+   await db.collection("users").doc(c.user.uid).set({name,email,created:Date.now()});
+  }else await auth.signInWithEmailAndPassword(email,pass);
+ }catch(e){
+  const m={"auth/invalid-email":"ای میل ٹھیک لکھو","auth/weak-password":"پاس ورڈ کم از کم 6 حرف کا رکھو",
+  "auth/email-already-in-use":"یہ ای میل پہلے سے ہے، لاگ اِن کرو","auth/user-not-found":"یہ اکاؤنٹ نہیں ملا، نیا بناؤ",
+  "auth/wrong-password":"پاس ورڈ غلط ہے","auth/invalid-credential":"ای میل یا پاس ورڈ غلط ہے",
+  "auth/operation-not-allowed":"Firebase میں Email/Password آن نہیں ہے",name:"اپنا نام لکھو"};
+  $("err").textContent=m[e.code]||("مسئلہ آیا: "+e.code);
+  $("aBtn").textContent=signup?"اکاؤنٹ بناؤ":"لاگ اِن کرو";
+ }
+}
+auth.onAuthStateChanged(u=>{
+ setTimeout(()=>{me=u;if(u){scr("main");loadFeed()}else scr("auth")},900);
 });
-function show(id){["homePage","uploadPage","profilePage"].forEach(x=>$(x).classList.toggle("hide",x!==id));window.scrollTo(0,0)}
-function uploadPost(){
- let f=$("file").files[0];if(!f)return alert("Select a video or photo first");
- let type=f.type.startsWith("video")?"video":"image";
- let fd=new FormData();fd.append("file",f);fd.append("upload_preset",UPLOAD_PRESET);
- let x=new XMLHttpRequest();
- x.open("POST",`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${type}/upload`);
- x.upload.onprogress=e=>{if(e.lengthComputable)$("prog").style.width=(e.loaded/e.total*100)+"%"};
- $("upmsg").innerText="Uploading...";
- x.onload=async()=>{let d=JSON.parse(x.responseText);
-  if(!d.secure_url)return $("upmsg").innerText=d.error?.message||"Upload failed";
-  await db.collection("posts").add({uid:me.uid,name:me.displayName||"Friend",url:d.secure_url,type:type,
-   caption:$("caption").value,likes:[],time:firebase.firestore.FieldValue.serverTimestamp()});
-  $("upmsg").innerText="Posted";show("homePage")};
- x.onerror=()=>$("upmsg").innerText="Upload failed";
- x.send(fd);
+function logout(){if(confirm("باہر نکلنا ہے؟"))auth.signOut()}
+function esc(s){return(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function loadFeed(){
+ $("feed").innerHTML='<div class="spin"></div>';
+ db.collection("posts").orderBy("created","desc").limit(50).onSnapshot(s=>{
+  posts=s.docs.map(d=>({id:d.id,...d.data()}));renderFeed();
+ },e=>{$("feed").innerHTML='<p style="padding:90px 20px;text-align:center;line-height:2">پوسٹیں نہیں آئیں<br>'+esc(e.code)+'</p>'});
 }
-function loadPosts(){
- db.collection("posts").orderBy("time","desc").onSnapshot(s=>{
-  $("home").innerHTML="";$("myposts").innerHTML="";$("stories").innerHTML="";
-  let seen={};
-  s.forEach(doc=>{let p=doc.data();
-   if(!seen[p.uid]){seen[p.uid]=1;
-    $("stories").innerHTML+=`<div class="story"><div class="ring"><div>${(p.name||"D")[0]}</div></div>${p.name||"Friend"}</div>`}
-   let media=p.type==="video"?`<video src="${p.url}" controls playsinline loop></video>`:`<img src="${p.url}">`;
-   let html=`<div class="post"><div class="head"><div class="avatar">${(p.name||"D")[0]}</div>
-   <div class="name">${p.name||"Friend"}</div></div>${media}
-   <div class="actions"><button onclick="likePost('${doc.id}')">♡ ${(p.likes||[]).length}</button>
-   <button onclick="commentPost('${doc.id}')">Comment</button></div>
-   <div class="cap"><b>${p.name||"Friend"}</b> ${p.caption||""}</div>
-   <div class="cap" id="c-${doc.id}"></div></div>`;
-   $("home").innerHTML+=html;
-   if(p.uid===me.uid)$("myposts").innerHTML+=html;
-   loadComments(doc.id);
-  });
- });
+function renderFeed(){
+ if(!posts.length){$("feed").innerHTML='<p style="padding:120px 24px;text-align:center;line-height:2;font-size:18px">ابھی کوئی ویڈیو نہیں<br>نیچے + دبا کر پہلی ویڈیو لگاؤ</p>';return}
+ $("feed").innerHTML=posts.map(p=>`
+ <div class="post" ondblclick="like('${p.id}',this)">
+  ${p.type==="video"?`<video src="${p.url}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>`:`<img src="${p.url}">`}
+  <div class="shade"></div>
+  <div class="info"><div class="row"><div class="av">${esc((p.name||"D")[0])}</div>
+  <div class="name">${esc(p.name||"دوست")}</div></div>
+  <div class="cap">${esc(p.caption||"")}</div></div>
+  <div class="acts">
+   <div><div class="act ${liked.has(p.id)?"liked":""}" onclick="like('${p.id}',this.closest('.post'))">${liked.has(p.id)?"❤️":"🤍"}</div>${p.likes||0}</div>
+   <div><div class="act" onclick="comment('${p.id}')">💬</div>${(p.comments||[]).length}</div>
+   <div><div class="act" onclick="share()">↗️</div>بھیجو</div>
+  </div></div>`).join("");
+ watchVideos();
 }
-async function likePost(id){let ref=db.collection("posts").doc(id),d=(await ref.get()).data(),likes=d.likes||[];
- likes=likes.includes(me.uid)?likes.filter(x=>x!==me.uid):[...likes,me.uid];ref.update({likes})}
-async function commentPost(id){let t=prompt("Write a comment");if(!t)return;
- db.collection("posts").doc(id).collection("comments").add({name:me.displayName||"Friend",text:t,time:Date.now()})}
-function loadComments(id){db.collection("posts").doc(id).collection("comments").orderBy("time").onSnapshot(s=>{
- let el=$("c-"+id);if(!el)return;el.innerHTML="";
- s.forEach(d=>{let c=d.data();el.innerHTML+=`<p><b>${c.name}</b> ${c.text}</p>`})})}
-</script>
-</body>
-</html>
+function watchVideos(){
+ const io=new IntersectionObserver(es=>es.forEach(e=>{
+  const v=e.target.querySelector("video");if(!v)return;
+  if(e.intersectionRatio>.6)v.play().catch(()=>{});else{v.pause();v.currentTime=0}
+ }),{threshold:.6});
+ document.querySelectorAll(".post").forEach(p=>io.observe(p));
+}
+async function like(id,el){
+ if(liked.has(id))return;liked.add(id);
+ const a=el.querySelector(".act");a.textContent="❤️";a.classList.add("liked");
+ try{await db.collection("posts").doc(id).update({likes:firebase.firestore.FieldValue.increment(1)})}catch(e){}
+}
+async function comment(id){
+ const t=prompt("اپنا پیغام لکھو");if(!t)return;
+ try{await db.collection("posts").doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({name:me.displayName||"دوست",text:t,at:Date.now()})});
+ toast("پیغام لگ گیا")}catch(e){toast("پیغام نہیں لگا")}
+}
+function share(){if(navigator.share)navigator.share({title:"Dosti Line",url:location.href});else{navigator.clipboard.writeText(location.href);toast("لنک کاپی ہو گیا")}}
+function pick(){
+ if(CLOUD_NAME==="YAHAN_LIKHO"){toast("پہلے Cloudinary والا نام لگانا ہے");return}
+ $("file").click();
+}
+$("file").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const cap=prompt("ویڈیو کے ساتھ کیا لکھنا ہے؟")||"";
+ toast("اپلوڈ ہو رہی ہے، رکو...");
+ const fd=new FormData();fd.append("file",f);fd.append("upload_preset",UPLOAD_PRESET);
+ try{
+  const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,{method:"POST",body:fd});
+  const j=await r.json();if(!j.secure_url)throw 0;
+  await db.collection("posts").add({url:j.secure_url,type:f.type.startsWith("video")?"video":"image",
+   caption:cap,uid:me.uid,name:me.displayName||"دوست",likes:0,comments:[],created:Date.now()});
+  toast("ویڈیو لگ گئی 🎉");showFeed();
+ }catch(_){toast("اپلوڈ نہیں ہوئی، دوبارہ کوشش کرو")}
+ e.target.value="";
+};
+function showFeed(){$("page").style.display="none";$("feed").style.display="block"}
+function showPage(k){
+ $("feed").style.display="none";const p=$("page");p.style.display="block";
+ document.querySelectorAll("video").forEach(v=>v.pause());
+ if(k==="me"){
+  const mine=posts.filter(x=>x.uid===me.uid);
+  p.innerHTML=`<div style="text-align:center;padding-top:30px">
+   <div class="av" style="width:88px;height:88px;font-size:38px;margin:auto">${esc((me.displayName||"D")[0])}</div>
+   <h2 style="margin-top:12px">${esc(me.displayName||"دوست")}</h2>
+   <p style="color:#999" dir="ltr">${esc(me.email)}</p>
+   <p style="margin-top:10px"><b>${mine.length}</b> پوسٹیں</p></div>
+   <div class="grid">${mine.map(x=>`<div>${x.type==="video"?`<video src="${x.url}" muted></video>`:`<img src="${x.url}">`}</div>`).join("")}</div>
+   ${mine.length?"":'<p style="text-align:center;color:#888;margin-top:30px">ابھی کوئی پوسٹ نہیں</p>'}`;
+ }else if(k==="search"){
+  p.innerHTML=`<h2 style="text-align:right;padding-top:30px">تلاش</h2>
+   <input placeholder="دوست کا نام لکھو" oninput="searchUsers(this.value)"><div id="res"></div>`;
+ }else{
+  p.innerHTML=`<h2 style="text-align:right;padding-top:30px">پیغام</h2>
+   <p style="color:#888;line-height:2">ابھی کوئی پیغام نہیں۔<br>دوستوں سے بات والا حصہ اگلے قدم میں بنائیں گے۔</p>`;
+ }
+}
+async function searchUsers(q){
+ q=q.trim();if(!q){$("res").innerHTML="";return}
+ const s=await db.collection("users").limit(50).get();
+ const list=s.docs.map(d=>d.data()).filter(u=>(u.name||"").includes(q));
+ $("res").innerHTML=list.length?list.map(u=>`<div class="row" style="padding:12px 0;border-bottom:1px solid #222">
+  <div class="av">${esc((u.name||"D")[0])}</div><b>${esc(u.name)}</b></div>`).join("")
+  :'<p style="color:#888;padding:16px 0">کوئی نہیں ملا</p>';
+}
+</script></body></html>
