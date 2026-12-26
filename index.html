@@ -8,55 +8,60 @@
 *{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
 body{background:#000;color:#fff;overflow:hidden}
 .screen{display:none;height:100dvh}.screen.on{display:flex;flex-direction:column}
-#splash{align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#4a0e5c,#000 70%)}
-.logo{font-size:54px;font-weight:900;background:linear-gradient(45deg,#ff2e7e,#ff8a00,#ffe600);-webkit-background-clip:text;color:transparent}
-.tag{color:#bbb;margin-top:8px}.bar{width:160px;height:5px;background:#2a2a2a;border-radius:99px;margin-top:38px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff2e7e,#ff8a00);animation:ld 1.6s forwards}
+#splash{align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#5b0f6e,#000 72%)}
+.logo{font-size:56px;font-weight:900;letter-spacing:-1px;background:linear-gradient(45deg,#ff2e7e,#ff8a00,#ffe600);-webkit-background-clip:text;color:transparent}
+.tag{color:#ccc;margin-top:8px;font-weight:700}
+.bar{width:170px;height:6px;background:#2a2a2a;border-radius:99px;margin-top:38px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff2e7e,#ff8a00,#ffe600);animation:ld 1.6s forwards}
 @keyframes ld{to{width:100%}}
-#auth{padding:24px;justify-content:center;background:radial-gradient(circle at 50% -10%,#4a0e5c,#000 60%)}
-.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:24px}
+#auth{padding:24px;justify-content:center;background:radial-gradient(circle at 50% -10%,#5b0f6e,#000 62%)}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:28px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 h2{text-align:center;margin-bottom:16px}
-input{width:100%;padding:15px;margin:7px 0;border-radius:14px;border:1px solid #333;background:#161616;color:#fff;font-size:16px}
-.btn{width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(45deg,#ff2e7e,#ff8a00);color:#fff;font-size:17px;font-weight:800;margin-top:12px}
-.btn:disabled{background:#333;color:#888}
-.link{color:#ff8a00;text-align:center;margin-top:16px;font-weight:700}
-#feed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory}
-.post{height:100%;scroll-snap-align:start;position:relative}
+input{width:100%;padding:15px;margin:7px 0;border-radius:15px;border:1px solid #333;background:#151515;color:#fff;font-size:16px;outline:none}
+input:focus{border-color:#ff2e7e}
+.btn{width:100%;padding:16px;border:0;border-radius:15px;background:linear-gradient(45deg,#ff2e7e,#ff8a00);color:#fff;font-size:17px;font-weight:900;margin-top:12px;box-shadow:0 10px 26px rgba(255,46,126,.35)}
+.btn:disabled{background:#333;color:#888;box-shadow:none}
+.link{color:#ff9a1f;text-align:center;margin-top:16px;font-weight:800}
+#feed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.post{height:100%;scroll-snap-align:start;position:relative;background:#000}
 .post video,.post img{width:100%;height:100%;object-fit:cover}
-.shade{position:absolute;inset:auto 0 0;height:48%;background:linear-gradient(transparent,rgba(0,0,0,.88))}
-.info{position:absolute;bottom:20px;left:14px;right:82px}
-.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(45deg,#ff2e7e,#ff8a00);display:grid;place-items:center;font-weight:900;font-size:20px;border:2px solid #fff;flex:none}
-.row{display:flex;gap:10px;align-items:center}.name{font-weight:800;font-size:17px}.cap{margin-top:9px}
-.fbtn{background:#ff2e7e;border:0;color:#fff;padding:8px 17px;border-radius:10px;font-weight:800}
+.shade{position:absolute;inset:auto 0 0;height:50%;background:linear-gradient(transparent,rgba(0,0,0,.9))}
+.info{position:absolute;bottom:22px;left:14px;right:84px}
+.av{width:50px;height:50px;border-radius:50%;background:linear-gradient(45deg,#ff2e7e,#ff8a00);display:grid;place-items:center;font-weight:900;font-size:21px;border:2px solid #fff;flex:none}
+.row{display:flex;gap:10px;align-items:center}.name{font-weight:900;font-size:17px}.cap{margin-top:9px;line-height:1.5}
+.views{display:inline-block;margin-top:8px;background:rgba(255,255,255,.15);padding:5px 11px;border-radius:99px;font-size:13px;font-weight:700}
+.fbtn{background:linear-gradient(45deg,#ff2e7e,#ff5e3a);border:0;color:#fff;padding:8px 17px;border-radius:11px;font-weight:900}
 .fbtn.on{background:#333}
-.acts{position:absolute;bottom:20px;right:10px;display:flex;flex-direction:column;gap:20px;text-align:center;font-size:13px;font-weight:700}
-.act{font-size:36px}
-nav{display:flex;background:#0a0a0a;border-top:1px solid #222;padding:9px 0 calc(9px + env(safe-area-inset-bottom))}
-nav div{flex:1;text-align:center;font-size:12px;color:#aaa}nav b{display:block;font-size:24px;color:#fff}
-.plus b{width:50px;height:34px;margin:auto;background:linear-gradient(45deg,#ff2e7e,#ff8a00);border-radius:11px;line-height:34px}
-.top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;padding:15px;background:linear-gradient(rgba(0,0,0,.65),transparent);font-weight:900;font-size:18px}
-.top span:last-child{font-size:14px;background:rgba(255,255,255,.14);padding:7px 13px;border-radius:99px}
+.acts{position:absolute;bottom:22px;right:10px;display:flex;flex-direction:column;gap:20px;text-align:center;font-size:13px;font-weight:800}
+.act{font-size:37px;filter:drop-shadow(0 3px 8px #000)}
+nav{display:flex;background:rgba(8,8,8,.98);border-top:1px solid #262626;padding:9px 0 calc(9px + env(safe-area-inset-bottom));z-index:10}
+nav div{flex:1;text-align:center;font-size:12px;color:#aaa;font-weight:700}
+nav b{display:block;font-size:25px;color:#fff;margin-bottom:2px}
+.plus b{width:56px;height:38px;margin:0 auto 2px;background:linear-gradient(45deg,#ff2e7e,#ff8a00);border-radius:13px;line-height:38px;font-size:28px;box-shadow:0 6px 18px rgba(255,46,126,.5)}
+.top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:15px;background:linear-gradient(rgba(0,0,0,.7),transparent);font-weight:900;font-size:19px}
+.top span:last-child{font-size:14px;background:rgba(255,255,255,.16);padding:7px 14px;border-radius:99px}
 #page{flex:1;overflow-y:auto;padding:18px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:16px}
-.grid div{aspect-ratio:3/4;background:#181818;position:relative;border-radius:6px;overflow:hidden}
+.grid div{aspect-ratio:3/4;background:#181818;position:relative;border-radius:7px;overflow:hidden}
 .grid img,.grid video{width:100%;height:100%;object-fit:cover}
-.grid span{position:absolute;bottom:5px;left:6px;font-size:12px}
-.stats{display:flex;justify-content:space-around;text-align:center;margin:18px 0;background:#111;border:1px solid #222;border-radius:18px;padding:16px 0}
-.stats b{font-size:20px;display:block}.stats small{color:#999}
-.mcard{background:#160a24;border:1px solid #3a1c55;border-radius:22px;padding:20px;margin:14px 0}
-.prog{height:11px;background:#2a2a2a;border-radius:99px;overflow:hidden;margin:8px 0 4px}
-.prog i{display:block;height:100%;background:linear-gradient(90deg,#ff2e7e,#ff8a00)}
-.mrow{display:flex;justify-content:space-between;margin-top:18px}
-#toast{position:fixed;bottom:98px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:11px 19px;border-radius:99px;font-weight:700;display:none;z-index:99;max-width:90%;text-align:center}
-#err{color:#ff5b5b;text-align:center;margin-top:11px;font-size:14px}
-.spin{width:40px;height:40px;border:4px solid #333;border-top-color:#ff2e7e;border-radius:50%;margin:40px auto;animation:sp 1s linear infinite}
+.grid span{position:absolute;bottom:5px;left:6px;font-size:12px;font-weight:800;text-shadow:0 1px 4px #000}
+.stats{display:flex;justify-content:space-around;text-align:center;margin:18px 0;background:#111;border:1px solid #262626;border-radius:20px;padding:17px 0}
+.stats b{font-size:21px;display:block}.stats small{color:#999}
+.mcard{background:linear-gradient(160deg,#220d38,#111);border:1px solid #47206e;border-radius:24px;padding:20px;margin:14px 0}
+.prog{height:12px;background:#2a2a2a;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#ff2e7e,#ff8a00,#ffe600)}
+.mrow{display:flex;justify-content:space-between;margin-top:19px}
+#toast{position:fixed;bottom:102px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:11px 19px;border-radius:99px;font-weight:800;display:none;z-index:99;max-width:90%;text-align:center}
+#err{color:#ff5b5b;text-align:center;margin-top:11px;font-size:14px;line-height:1.6}
+.spin{width:42px;height:42px;border:4px solid #333;border-top-color:#ff2e7e;border-radius:50%;margin:40px auto;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.empty{padding:130px 26px;text-align:center;line-height:2;font-size:18px;color:#ccc}
+.empty{padding:130px 26px;text-align:center;line-height:2;font-size:18px;color:#ddd}
 </style></head><body>
-<div id="splash" class="screen on"><div class="logo">Dosti Line</div><div class="tag">English Version 6</div><div class="bar"><i></i></div></div>
+<div id="splash" class="screen on"><div class="logo">Dosti Line</div><div class="tag">English Version 7</div><div class="bar"><i></i></div></div>
 <div id="auth" class="screen">
-<div class="logo" style="text-align:center;font-size:44px">Dosti Line</div>
-<p style="text-align:center;color:#999;margin:6px 0 20px">English Version 6</p>
+<div class="logo" style="text-align:center;font-size:45px">Dosti Line</div>
+<p style="text-align:center;color:#aaa;margin:6px 0 20px;font-weight:700">English Version 7</p>
 <div class="card"><h2 id="aTitle">Welcome back</h2>
 <input id="aName" placeholder="Your name" style="display:none">
 <input id="aEmail" type="email" placeholder="Email">
@@ -70,7 +75,7 @@ nav div{flex:1;text-align:center;font-size:12px;color:#aaa}nav b{display:block;f
 <nav>
 <div onclick="showFeed()"><b>⌂</b>Home</div>
 <div onclick="showPage('search')"><b>⌕</b>Search</div>
-<div class="plus" onclick="pick()"><b>+</b>Create</div>
+<div class="plus" onclick="pick()"><b>+</b>Upload</div>
 <div onclick="showPage('money')"><b>$</b>Earn</div>
 <div onclick="showPage('me')"><b>◉</b>Profile</div>
 </nav></div>
@@ -138,7 +143,7 @@ function loadFeed(){
 function renderFeed(){
  if($("page").style.display==="block")return;
  const list=posts.filter(p=>p.url);
- if(!list.length){$("feed").innerHTML='<p class="empty">No videos yet<br>Tap + below to post the first video</p>';return}
+ if(!list.length){$("feed").innerHTML='<p class="empty">No videos yet<br>Tap Upload below to post the first video</p>';return}
  $("feed").innerHTML=list.map(p=>{
   const fol=(myData.following||[]).includes(p.uid);
   const isLiked=(p.likedBy||[]).includes(me.uid)||liked.has(p.id);
@@ -149,7 +154,7 @@ function renderFeed(){
   <div class="name">${esc(p.name||"Friend")}</div>
   ${p.uid!==me.uid?`<button class="fbtn ${fol?"on":""}" onclick="follow('${p.uid}',this)">${fol?"Following":"Follow"}</button>`:""}
   </div><div class="cap">${esc(p.caption||"")}</div>
-  <div style="color:#ccc;font-size:13px;margin-top:6px">Views: ${num(p.views)}</div></div>
+  <span class="views">Views: ${num(p.views)}</span></div>
   <div class="acts">
    <div><div class="act" onclick="like('${p.id}',this.closest('.post'))">${isLiked?"❤️":"🤍"}</div>${num(p.likes)}</div>
    <div><div class="act" onclick="comment('${p.id}')">💬</div>${(p.comments||[]).length}</div>
@@ -163,11 +168,21 @@ function watchVideos(){
   const v=e.target.querySelector("video"),id=e.target.dataset.id;
   if(e.intersectionRatio>.6){
    if(v)v.play().catch(()=>{});
-   if(!seen.has(id)){seen.add(id);
-    db.collection("posts").doc(id).update({views:firebase.firestore.FieldValue.increment(1)}).catch(()=>{})}
+   countView(id);
   }else if(v){v.pause();v.currentTime=0}
  }),{threshold:.6});
  document.querySelectorAll(".post").forEach(p=>io.observe(p));
+}
+async function countView(id){
+ if(seen.has(id))return;seen.add(id);
+ const p=posts.find(x=>x.id===id);
+ if(p&&(p.viewedBy||[]).includes(me.uid))return;
+ try{
+  await db.collection("posts").doc(id).update({
+   views:firebase.firestore.FieldValue.increment(1),
+   viewedBy:firebase.firestore.FieldValue.arrayUnion(me.uid)
+  });
+ }catch(e){}
 }
 async function follow(uid,btn){
  const on=(myData.following||[]).includes(uid);
@@ -201,7 +216,7 @@ $("file").onchange=async e=>{
   const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,{method:"POST",body:fd});
   const j=await r.json();if(!j.secure_url)throw new Error(j.error?j.error.message:"Upload failed");
   await db.collection("posts").add({url:j.secure_url,type:f.type.startsWith("video")?"video":"image",
-   caption:cap,uid:me.uid,name:me.displayName||"Friend",likes:0,views:0,likedBy:[],comments:[],created:Date.now()});
+   caption:cap,uid:me.uid,name:me.displayName||"Friend",likes:0,views:0,viewedBy:[],likedBy:[],comments:[],created:Date.now()});
   toast("Video posted");showFeed();
  }catch(err){toast(err.message||"Upload failed")}
  e.target.value="";
@@ -220,7 +235,7 @@ function showPage(k){
  const t=myTotals();
  if(k==="me"){
   p.innerHTML=`<div style="text-align:center;padding-top:36px">
-   <div class="av" style="width:92px;height:92px;font-size:40px;margin:auto">${esc((me.displayName||"D")[0])}</div>
+   <div class="av" style="width:94px;height:94px;font-size:41px;margin:auto">${esc((me.displayName||"D")[0])}</div>
    <h2 style="margin:13px 0 2px">${esc(me.displayName||"Friend")}</h2>
    <p style="color:#999">${esc(me.email)}</p></div>
    <div class="stats">
@@ -241,7 +256,7 @@ function showPage(k){
    ${bar("Views",t.views,5000000)}
    ${bar("Likes",t.likes,5000)}
    <button class="btn" ${ok?"":"disabled"} onclick="applyMoney()">Apply for monetization</button>
-   <p style="color:#999;line-height:1.9;margin-top:13px;font-size:14px">The button will unlock when all three are complete. Then we will review and turn on earning.</p></div>`;
+   <p style="color:#aaa;line-height:1.9;margin-top:13px;font-size:14px">One person watching again and again counts as one view. The button will unlock when all three are complete.</p></div>`;
  }else{
   p.innerHTML=`<h2 style="text-align:left;padding-top:36px">Search</h2>
    <input placeholder="Search by name" oninput="searchUsers(this.value)"><div id="res"></div>`;
