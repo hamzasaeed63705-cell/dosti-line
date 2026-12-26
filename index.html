@@ -1,71 +1,267 @@
-
-<!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Dosti Line</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080808;color:white;font:16px Arial}header,nav{padding:12px;background:#191919;display:flex;justify-content:space-around;position:sticky;top:0}button{background:#ff287b;color:white;border:0;padding:12px;border-radius:9px;margin:4px}input,textarea{padding:13px;margin:7px;width:95%;background:#222;color:white;border:1px solid #555;border-radius:9px}#app{display:none}.post{background:#191919;padding:12px;margin:12px 0;border-radius:12px}video,img{width:100%;max-height:400px;object-fit:contain}#feed{padding:10px}
-</style>
-</head>
-<body>
-<header><b>Dosti Line ❤️</b><button onclick="auth.signOut()">Logout</button></header>
-<div id="login">
-<h2>Login / Signup</h2>
-<input id="email" placeholder="Email">
-<input id="pass" type="password" placeholder="Password">
-<input id="name" placeholder="Name">
-<button onclick="signup()">Signup</button>
-<button onclick="login()">Login</button>
-</div>
-<div id="app">
+*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
+body{background:#000;color:#fff;overflow:hidden}
+.screen{display:none;height:100dvh}.screen.on{display:flex;flex-direction:column}
+#splash{align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#4a0e5c,#000 70%)}
+.logo{font-size:54px;font-weight:900;background:linear-gradient(45deg,#ff2e7e,#ff8a00,#ffe600);-webkit-background-clip:text;color:transparent}
+.tag{color:#bbb;margin-top:8px}.bar{width:160px;height:5px;background:#2a2a2a;border-radius:99px;margin-top:38px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff2e7e,#ff8a00);animation:ld 1.6s forwards}
+@keyframes ld{to{width:100%}}
+#auth{padding:24px;justify-content:center;background:radial-gradient(circle at 50% -10%,#4a0e5c,#000 60%)}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:24px}
+h2{text-align:center;margin-bottom:16px}
+input{width:100%;padding:15px;margin:7px 0;border-radius:14px;border:1px solid #333;background:#161616;color:#fff;font-size:16px}
+.btn{width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(45deg,#ff2e7e,#ff8a00);color:#fff;font-size:17px;font-weight:800;margin-top:12px}
+.btn:disabled{background:#333;color:#888}
+.link{color:#ff8a00;text-align:center;margin-top:16px;font-weight:700}
+#feed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory}
+.post{height:100%;scroll-snap-align:start;position:relative}
+.post video,.post img{width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:auto 0 0;height:48%;background:linear-gradient(transparent,rgba(0,0,0,.88))}
+.info{position:absolute;bottom:20px;left:14px;right:82px}
+.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(45deg,#ff2e7e,#ff8a00);display:grid;place-items:center;font-weight:900;font-size:20px;border:2px solid #fff;flex:none}
+.row{display:flex;gap:10px;align-items:center}.name{font-weight:800;font-size:17px}.cap{margin-top:9px}
+.fbtn{background:#ff2e7e;border:0;color:#fff;padding:8px 17px;border-radius:10px;font-weight:800}
+.fbtn.on{background:#333}
+.acts{position:absolute;bottom:20px;right:10px;display:flex;flex-direction:column;gap:20px;text-align:center;font-size:13px;font-weight:700}
+.act{font-size:36px}
+nav{display:flex;background:#0a0a0a;border-top:1px solid #222;padding:9px 0 calc(9px + env(safe-area-inset-bottom))}
+nav div{flex:1;text-align:center;font-size:12px;color:#aaa}nav b{display:block;font-size:24px;color:#fff}
+.plus b{width:50px;height:34px;margin:auto;background:linear-gradient(45deg,#ff2e7e,#ff8a00);border-radius:11px;line-height:34px}
+.top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;padding:15px;background:linear-gradient(rgba(0,0,0,.65),transparent);font-weight:900;font-size:18px}
+.top span:last-child{font-size:14px;background:rgba(255,255,255,.14);padding:7px 13px;border-radius:99px}
+#page{flex:1;overflow-y:auto;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:16px}
+.grid div{aspect-ratio:3/4;background:#181818;position:relative;border-radius:6px;overflow:hidden}
+.grid img,.grid video{width:100%;height:100%;object-fit:cover}
+.grid span{position:absolute;bottom:5px;left:6px;font-size:12px}
+.stats{display:flex;justify-content:space-around;text-align:center;margin:18px 0;background:#111;border:1px solid #222;border-radius:18px;padding:16px 0}
+.stats b{font-size:20px;display:block}.stats small{color:#999}
+.mcard{background:#160a24;border:1px solid #3a1c55;border-radius:22px;padding:20px;margin:14px 0}
+.prog{height:11px;background:#2a2a2a;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#ff2e7e,#ff8a00)}
+.mrow{display:flex;justify-content:space-between;margin-top:18px}
+#toast{position:fixed;bottom:98px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:11px 19px;border-radius:99px;font-weight:700;display:none;z-index:99;max-width:90%;text-align:center}
+#err{color:#ff5b5b;text-align:center;margin-top:11px;font-size:14px}
+.spin{width:40px;height:40px;border:4px solid #333;border-top-color:#ff2e7e;border-radius:50%;margin:40px auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{padding:130px 26px;text-align:center;line-height:2;font-size:18px;color:#ccc}
+</style></head><body>
+<div id="splash" class="screen on"><div class="logo">Dosti Line</div><div class="tag">English Version 6</div><div class="bar"><i></i></div></div>
+<div id="auth" class="screen">
+<div class="logo" style="text-align:center;font-size:44px">Dosti Line</div>
+<p style="text-align:center;color:#999;margin:6px 0 20px">English Version 6</p>
+<div class="card"><h2 id="aTitle">Welcome back</h2>
+<input id="aName" placeholder="Your name" style="display:none">
+<input id="aEmail" type="email" placeholder="Email">
+<input id="aPass" type="password" placeholder="Password">
+<button class="btn" id="aBtn" onclick="doAuth()">Log in</button>
+<div id="err"></div><div class="link" id="aSwitch" onclick="toggleAuth()">Create new account</div></div></div>
+<div id="main" class="screen">
+<div style="flex:1;position:relative;display:flex;flex-direction:column;min-height:0">
+<div class="top"><span>Dosti Line</span><span onclick="logout()">Log out</span></div>
+<div id="feed"></div><div id="page" style="display:none"></div></div>
 <nav>
-<button onclick="page('home')">Home</button>
-<button onclick="page('shorts')">Shorts</button>
-<button onclick="page('create')">Create</button>
-<button onclick="page('search')">Search</button>
-<button onclick="page('profile')">Profile</button>
-</nav>
-<div id="feed"></div>
-</div>
+<div onclick="showFeed()"><b>⌂</b>Home</div>
+<div onclick="showPage('search')"><b>⌕</b>Search</div>
+<div class="plus" onclick="pick()"><b>+</b>Create</div>
+<div onclick="showPage('money')"><b>$</b>Earn</div>
+<div onclick="showPage('me')"><b>◉</b>Profile</div>
+</nav></div>
+<input type="file" id="file" accept="video/*,image/*" hidden>
+<div id="toast"></div>
 <script>
+const CLOUD_NAME="zhzxqoko";
+const UPLOAD_PRESET="dostiline";
 firebase.initializeApp({
-apiKey:"AIzaSyDs5r7BGMt2rz-vmfGoby5sntzZ466jt5o",
-authDomain:"dosti-line.firebaseapp.com",
-projectId:"dosti-line",
-storageBucket:"dosti-line.firebasestorage.app",
-messagingSenderId:"208928080939",
-appId:"1:208928080939:web:eef44052ae7cb71394566e"
+ apiKey:"AIzaSyDs5r7BGMt2rz-vmfGoby5sntzZ466jt5o",
+ authDomain:"dosti-line.firebaseapp.com",
+ projectId:"dosti-line",
+ storageBucket:"dosti-line.firebasestorage.app",
+ messagingSenderId:"208928080939",
+ appId:"1:208928080939:web:eef44052ae7cb71394566e"
 });
 const auth=firebase.auth(),db=firebase.firestore();
-let me,posts=[];
+let me=null,myData={followers:[],following:[]},signup=false,posts=[],liked=new Set(),seen=new Set();
 const $=id=>document.getElementById(id);
-const safe=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function login(){auth.signInWithEmailAndPassword(email.value,pass.value).catch(e=>alert(e.message))}
-async function signup(){try{let c=await auth.createUserWithEmailAndPassword(email.value,pass.value);await c.user.updateProfile({displayName:name.value});await db.collection("users").doc(c.user.uid).set({name:name.value,followers:[],following:[]})}catch(e){alert(e.message)}}
-auth.onAuthStateChanged(u=>{me=u;$("login").style.display=u?"none":"block";$("app").style.display=u?"block":"none";if(u)db.collection("posts").orderBy("created","desc").onSnapshot(s=>{posts=s.docs.map(d=>({id:d.id,...d.data()}));page("home")})});
-function page(p){
-let f=$("feed");
-if(p==="home"||p==="shorts")f.innerHTML=posts.filter(x=>p==="shorts"?x.short:true).map(card).join("")||"No posts yet";
-if(p==="create")f.innerHTML=`<h2>Create</h2><textarea id="caption" placeholder="Caption"></textarea><input type="file" id="file" accept="image/*,video/*"><button onclick="publish()">Publish</button>`;
-if(p==="profile")f.innerHTML=`<h2>${safe(me.displayName)}</h2>${posts.filter(x=>x.uid===me.uid).map(card).join("")}`;
-if(p==="search")f.innerHTML=`<input id="q" placeholder="Search" oninput="find()"><div id="results"></div>`;
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3000)}
+function scr(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on")}
+function esc(s){return(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function num(n){n=n||0;if(n>=1000000)return(n/1000000).toFixed(1)+"M";if(n>=1000)return(n/1000).toFixed(1)+"K";return n}
+function toggleAuth(){signup=!signup;$("aName").style.display=signup?"block":"none";
+ $("aTitle").textContent=signup?"Create account":"Welcome back";
+ $("aBtn").textContent=signup?"Sign up":"Log in";
+ $("aSwitch").textContent=signup?"Already have an account? Log in":"Create new account";$("err").textContent=""}
+async function doAuth(){
+ const email=$("aEmail").value.trim(),pass=$("aPass").value,name=$("aName").value.trim();
+ $("err").textContent="";$("aBtn").textContent="Please wait...";
+ try{
+  if(signup){
+   if(!name)throw{code:"name"};
+   const c=await auth.createUserWithEmailAndPassword(email,pass);
+   await c.user.updateProfile({displayName:name});
+   await db.collection("users").doc(c.user.uid).set({name,email,followers:[],following:[],created:Date.now()});
+  }else await auth.signInWithEmailAndPassword(email,pass);
+ }catch(e){
+  const m={"auth/invalid-email":"Enter a valid email","auth/weak-password":"Password must be at least 6 characters",
+  "auth/email-already-in-use":"This email already exists, log in","auth/user-not-found":"Account not found, create a new one",
+  "auth/wrong-password":"Wrong password","auth/invalid-credential":"Wrong email or password",
+  "auth/operation-not-allowed":"Email/Password is not enabled in Firebase",name:"Enter your name"};
+  $("err").textContent=m[e.code]||("Error: "+e.code);
+  $("aBtn").textContent=signup?"Sign up":"Log in";
+ }
 }
-function card(x){return `<div class="post"><b>${safe(x.name)}</b>${x.url?x.type==="video"?`<video src="${safe(x.url)}" controls></video>`:`<img src="${safe(x.url)}">`:""}<p>${safe(x.caption)}</p><button onclick="like('${x.id}')">❤️ ${x.likes||0}</button><button onclick="comment('${x.id}')">💬 Comment</button><button onclick="share('${x.id}')">Share</button>${x.uid!==me.uid?`<button onclick="follow('${x.uid}')">Subscribe</button>`:""}${x.uid===me.uid?`<button onclick="del('${x.id}')">Delete</button>`:""}</div>`}
-async function publish(){
-let file=$("file").files[0],url="",type="text";
-if(file){type=file.type.startsWith("video")?"video":"image";let d=new FormData();d.append("file",file);d.append("upload_preset","dostiline");let r=await fetch("https://api.cloudinary.com/v1_1/zhzxqoko/auto/upload",{method:"POST",body:d}),j=await r.json();if(!r.ok){alert(j.error?.message||"Upload failed");return}url=j.secure_url}
-await db.collection("posts").add({uid:me.uid,name:me.displayName||"Friend",caption:$("caption").value,url,type,short:type==="video"&&confirm("Make it a Short?"),likes:0,likedBy:[],comments:[],created:Date.now()});page("home");
+auth.onAuthStateChanged(u=>{
+ setTimeout(async()=>{me=u;
+  if(u){scr("main");
+   try{
+    const d=await db.collection("users").doc(u.uid).get();
+    if(!d.exists)await db.collection("users").doc(u.uid).set({name:u.displayName||"Friend",email:u.email,followers:[],following:[],created:Date.now()});
+   }catch(e){}
+   db.collection("users").doc(u.uid).onSnapshot(s=>{myData=s.data()||myData});
+   loadFeed();
+  }else scr("auth")},900);
+});
+function logout(){if(confirm("Log out?"))auth.signOut()}
+function loadFeed(){
+ $("feed").innerHTML='<div class="spin"></div>';
+ db.collection("posts").orderBy("created","desc").limit(50).onSnapshot(s=>{
+  posts=s.docs.map(d=>({id:d.id,...d.data()}));renderFeed();
+ },e=>{$("feed").innerHTML='<p class="empty">Posts could not load<br>'+esc(e.code)+'</p>'});
 }
-async function like(id){let r=db.collection("posts").doc(id);await db.runTransaction(async t=>{let s=await t.get(r),a=s.data().likedBy||[];if(!a.includes(me.uid))t.update(r,{likedBy:[...a,me.uid],likes:firebase.firestore.FieldValue.increment(1)})})}
-async function comment(id){let text=prompt("Comment");if(text)await db.collection("posts").doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({name:me.displayName,text})})}
-async function follow(id){await db.collection("users").doc(me.uid).update({following:firebase.firestore.FieldValue.arrayUnion(id)});await db.collection("users").doc(id).update({followers:firebase.firestore.FieldValue.arrayUnion(me.uid)});alert("Subscribed")}
-async function del(id){if(confirm("Delete?"))await db.collection("posts").doc(id).delete()}
-function share(id){let u=location.href+"#"+id;navigator.share?navigator.share({url:u}):prompt("Copy link",u)}
-function find(){let q=$("q").value.toLowerCase();$("results").innerHTML=posts.filter(x=>(x.name||"").toLowerCase().includes(q)).map(card).join("")}
-</script>
-</body>
-</html>
+function renderFeed(){
+ if($("page").style.display==="block")return;
+ const list=posts.filter(p=>p.url);
+ if(!list.length){$("feed").innerHTML='<p class="empty">No videos yet<br>Tap + below to post the first video</p>';return}
+ $("feed").innerHTML=list.map(p=>{
+  const fol=(myData.following||[]).includes(p.uid);
+  const isLiked=(p.likedBy||[]).includes(me.uid)||liked.has(p.id);
+  return `<div class="post" data-id="${p.id}" ondblclick="like('${p.id}',this)">
+  ${p.type==="video"?`<video src="${p.url}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>`:`<img src="${p.url}">`}
+  <div class="shade"></div>
+  <div class="info"><div class="row"><div class="av">${esc((p.name||"D")[0])}</div>
+  <div class="name">${esc(p.name||"Friend")}</div>
+  ${p.uid!==me.uid?`<button class="fbtn ${fol?"on":""}" onclick="follow('${p.uid}',this)">${fol?"Following":"Follow"}</button>`:""}
+  </div><div class="cap">${esc(p.caption||"")}</div>
+  <div style="color:#ccc;font-size:13px;margin-top:6px">Views: ${num(p.views)}</div></div>
+  <div class="acts">
+   <div><div class="act" onclick="like('${p.id}',this.closest('.post'))">${isLiked?"❤️":"🤍"}</div>${num(p.likes)}</div>
+   <div><div class="act" onclick="comment('${p.id}')">💬</div>${(p.comments||[]).length}</div>
+   <div><div class="act" onclick="share()">↗️</div>Share</div>
+   ${p.uid===me.uid?`<div><div class="act" onclick="delPost('${p.id}')">🗑️</div>Delete</div>`:""}
+  </div></div>`}).join("");
+ watchVideos();
+}
+function watchVideos(){
+ const io=new IntersectionObserver(es=>es.forEach(e=>{
+  const v=e.target.querySelector("video"),id=e.target.dataset.id;
+  if(e.intersectionRatio>.6){
+   if(v)v.play().catch(()=>{});
+   if(!seen.has(id)){seen.add(id);
+    db.collection("posts").doc(id).update({views:firebase.firestore.FieldValue.increment(1)}).catch(()=>{})}
+  }else if(v){v.pause();v.currentTime=0}
+ }),{threshold:.6});
+ document.querySelectorAll(".post").forEach(p=>io.observe(p));
+}
+async function follow(uid,btn){
+ const on=(myData.following||[]).includes(uid);
+ const FV=firebase.firestore.FieldValue;
+ try{
+  await db.collection("users").doc(me.uid).set({following:on?FV.arrayRemove(uid):FV.arrayUnion(uid)},{merge:true});
+  await db.collection("users").doc(uid).set({followers:on?FV.arrayRemove(me.uid):FV.arrayUnion(me.uid)},{merge:true});
+  btn.textContent=on?"Follow":"Following";btn.classList.toggle("on",!on);
+ }catch(e){toast("Follow failed")}
+}
+async function like(id,el){
+ if(liked.has(id))return;liked.add(id);
+ el.querySelector(".act").textContent="❤️";
+ try{await db.collection("posts").doc(id).update({likes:firebase.firestore.FieldValue.increment(1),likedBy:firebase.firestore.FieldValue.arrayUnion(me.uid)})}catch(e){}
+}
+async function comment(id){
+ const t=prompt("Write your comment");if(!t)return;
+ try{await db.collection("posts").doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({name:me.displayName||"Friend",text:t,at:Date.now()})});
+ toast("Comment posted")}catch(e){toast("Comment failed")}
+}
+async function delPost(id){if(confirm("Delete this post?")){await db.collection("posts").doc(id).delete();toast("Deleted")}}
+function share(){if(navigator.share)navigator.share({title:"Dosti Line",url:location.href});else{navigator.clipboard.writeText(location.href);toast("Link copied")}}
+function pick(){$("file").click()}
+$("file").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(f.size>100*1024*1024){toast("Video is too big, choose a smaller video");return}
+ const cap=prompt("Write a caption")||"";
+ toast("Uploading, do not close the app...");
+ const fd=new FormData();fd.append("file",f);fd.append("upload_preset",UPLOAD_PRESET);
+ try{
+  const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,{method:"POST",body:fd});
+  const j=await r.json();if(!j.secure_url)throw new Error(j.error?j.error.message:"Upload failed");
+  await db.collection("posts").add({url:j.secure_url,type:f.type.startsWith("video")?"video":"image",
+   caption:cap,uid:me.uid,name:me.displayName||"Friend",likes:0,views:0,likedBy:[],comments:[],created:Date.now()});
+  toast("Video posted");showFeed();
+ }catch(err){toast(err.message||"Upload failed")}
+ e.target.value="";
+};
+function myTotals(){
+ const mine=posts.filter(x=>x.uid===me.uid);
+ return{mine,followers:(myData.followers||[]).length,
+  following:(myData.following||[]).length,
+  views:mine.reduce((a,x)=>a+(x.views||0),0),
+  likes:mine.reduce((a,x)=>a+(x.likes||0),0)};
+}
+function showFeed(){$("page").style.display="none";$("feed").style.display="block";renderFeed()}
+function showPage(k){
+ $("feed").style.display="none";const p=$("page");p.style.display="block";
+ document.querySelectorAll("video").forEach(v=>v.pause());
+ const t=myTotals();
+ if(k==="me"){
+  p.innerHTML=`<div style="text-align:center;padding-top:36px">
+   <div class="av" style="width:92px;height:92px;font-size:40px;margin:auto">${esc((me.displayName||"D")[0])}</div>
+   <h2 style="margin:13px 0 2px">${esc(me.displayName||"Friend")}</h2>
+   <p style="color:#999">${esc(me.email)}</p></div>
+   <div class="stats">
+    <div><b>${num(t.following)}</b><small>Following</small></div>
+    <div><b>${num(t.followers)}</b><small>Followers</small></div>
+    <div><b>${num(t.likes)}</b><small>Likes</small></div>
+    <div><b>${num(t.views)}</b><small>Views</small></div>
+   </div>
+   <div class="grid">${t.mine.filter(x=>x.url).map(x=>`<div>${x.type==="video"?`<video src="${x.url}" muted></video>`:`<img src="${x.url}">`}<span>Views: ${num(x.views)}</span></div>`).join("")}</div>
+   ${t.mine.length?"":'<p style="text-align:center;color:#888;margin-top:30px">No posts yet</p>'}`;
+ }else if(k==="money"){
+  const ok=t.followers>=1000&&t.views>=5000000&&t.likes>=5000;
+  const bar=(label,now,goal)=>`<div class="mrow"><span>${label}</span><b>${num(now)} / ${num(goal)}</b></div>
+   <div class="prog"><i style="width:${Math.min(100,now/goal*100)}%"></i></div>`;
+  p.innerHTML=`<h2 style="text-align:left;padding-top:36px">Monetization</h2>
+   <div class="mcard"><b style="font-size:19px">${ok?"Congratulations, you are eligible":"Complete these to earn money"}</b>
+   ${bar("Followers",t.followers,1000)}
+   ${bar("Views",t.views,5000000)}
+   ${bar("Likes",t.likes,5000)}
+   <button class="btn" ${ok?"":"disabled"} onclick="applyMoney()">Apply for monetization</button>
+   <p style="color:#999;line-height:1.9;margin-top:13px;font-size:14px">The button will unlock when all three are complete. Then we will review and turn on earning.</p></div>`;
+ }else{
+  p.innerHTML=`<h2 style="text-align:left;padding-top:36px">Search</h2>
+   <input placeholder="Search by name" oninput="searchUsers(this.value)"><div id="res"></div>`;
+ }
+}
+async function applyMoney(){
+ try{await db.collection("users").doc(me.uid).set({moneyApplied:Date.now()},{merge:true});
+ toast("Application sent")}catch(e){toast("Application failed")}
+}
+async function searchUsers(q){
+ q=q.trim();if(!q){$("res").innerHTML="";return}
+ const s=await db.collection("users").limit(50).get();
+ const list=s.docs.map(d=>({uid:d.id,...d.data()})).filter(u=>(u.name||"").toLowerCase().includes(q.toLowerCase()));
+ $("res").innerHTML=list.length?list.map(u=>{
+  const fol=(myData.following||[]).includes(u.uid);
+  return `<div class="row" style="padding:13px 0;border-bottom:1px solid #222">
+  <div class="av">${esc((u.name||"D")[0])}</div>
+  <div style="flex:1"><b>${esc(u.name)}</b><br><small style="color:#999">${num((u.followers||[]).length)} followers</small></div>
+  ${u.uid!==me.uid?`<button class="fbtn ${fol?"on":""}" onclick="follow('${u.uid}',this)">${fol?"Following":"Follow"}</button>`:""}
+  </div>`}).join("")
+  :'<p style="color:#888;padding:16px 0">No one found</p>';
+}
+</script></body></html>
