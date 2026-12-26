@@ -226,7 +226,6 @@ const card=p=>`<div>
  <div class="t"><button class="title" style="text-align:left" data-a="watch" data-id="${p.id}">${esc(p.caption||"Untitled")}</button>
  <div><button class="muted" data-a="channel" data-id="${esc(p.uid)}">${esc(p.name||"Friend")}</button><span class="muted"> · ${num(p.views)} views</span></div></div></div></div>`;
 const item=p=>`<button class="item" data-a="watch" data-id="${p.id}">${thumb(p)}<span><span class="title">${esc(p.caption||"Untitled")}</span><br><span class="muted">${esc(p.name||"Friend")} · ${num(p.views)} views · ${num(p.likes)} likes</span></span></button>`;
-
 /* ---------- home ---------- */
 function home(){
  const list=posts.filter(p=>kind(p)!=="short"&&(filter==="all"||(filter==="following"?following(p.uid):kind(p)===filter)));
@@ -305,4 +304,135 @@ async function follow(uid,btn){
   await db.collection("users").doc(me.uid).update({following:on?FV.arrayRemove(uid):FV.arrayUnion(uid)});
   await db.collection("users").doc(uid).update({followers:on?FV.arrayRemove(me.uid):FV.arrayUnion(me.uid)});
   myData.following=on?(myData.following||[]).filter(x=>x!==uid):[...new Set([...(myData.following||[]),uid])];
-  document.querySelectorAll('[data-a="follow"]').forEach(b=>{if(b.dataset.id===uid){b.textContent=on?"Follow
+  document.querySelectorAll('[data-a="follow"]').forEach(b=>{if(b.dataset.id===uid){b.textContent=on?"Follow":"Following";b.classList.toggle("on",!on)}});
+  if(cur.v==="channel")render(cur);
+ }catch(e){toast("Follow failed")}
+ btn.disabled=false;
+}
+async function share(id){
+ const url=location.origin+location.pathname+"#v="+id;
+ try{if(navigator.share)await navigator.share({title:"Dosti Line",url});else{await navigator.clipboard.writeText(url);toast("Link copied")}}catch(e){}
+}
+
+/* ---------- search ---------- */
+async function search(){
+ $("view").innerHTML=`<div class="wrap"><div class="pad"><input id="q" type="search" placeholder="Search videos or channels"></div><div id="res"><p class="empty">Type to search</p></div></div>`;
+ let users=[],all=posts;$("q").focus();
+ const draw=()=>{
+  if(!$("q"))return;const q=$("q").value.trim().toLowerCase();
+  if(!q){$("res").innerHTML='<p class="empty">Type to search</p>';return}
+  const c=users.filter(u=>(u.name||"").toLowerCase().includes(q));
+  const v=all.filter(p=>((p.caption||"")+" "+(p.name||"")).toLowerCase().includes(q));
+  $("res").innerHTML=c.map(u=>`<div class="item"><button class="av" data-a="channel" data-id="${u.uid}">${letter(u.name)}</button><button style="flex:1;text-align:left" data-a="channel" data-id="${u.uid}"><b>${esc(u.name)}</b><br><span class="muted">${num((u.followers||[]).length)} followers</span></button>${followBtn(u.uid)}</div>`).join("")+v.map(item).join("")||'<p class="empty">No one found</p>';
+ };
+ $("q").oninput=draw;
+ try{
+  const [u,p]=await Promise.all([db.collection("users").limit(200).get(),db.collection("posts").orderBy("created","desc").limit(300).get()]);
+  users=u.docs.map(d=>({uid:d.id,...d.data()}));all=p.docs.map(d=>({id:d.id,...d.data()}));
+  all.forEach(x=>{if(!posts.some(y=>y.id===x.id))posts.push(x)});draw();
+ }catch(e){toast("Search failed")}
+}
+
+/* ---------- channel: totals of ALL videos ---------- */
+async function totals(uid){
+ const [u,s]=await Promise.all([db.collection("users").doc(uid).get(),db.collection("posts").where("uid","==",uid).get()]);
+ const list=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.created-a.created),d=u.data()||{};
+ list.forEach(x=>{if(!posts.some(y=>y.id===x.id))posts.push(x)});
+ return{list,name:d.name||list[0]?.name||"Friend",followers:(d.followers||[]).length,following:(d.following||[]).length,
+  views:list.reduce((a,x)=>a+(x.views||0),0),likes:list.reduce((a,x)=>a+(x.likes||0),0),videos:list.filter(x=>x.type==="video").length};
+}
+async function channel(uid){
+ $("view").innerHTML='<p class="empty">Loading...</p>';
+ let t;try{t=await totals(uid)}catch(e){$("view").innerHTML='<p class="empty">Channel could not load</p>';return}
+ if(cur.v!=="channel"||cur.id!==uid)return;
+ $("view").innerHTML=`<div class="wrap"><div class="pad center"><div class="av xl">${letter(t.name)}</div><h2 style="margin-top:10px">${esc(t.name)}</h2>${followBtn(uid)}
+ <div class="stats"><div><b>${num(t.views)}</b>Total views</div><div><b>${num(t.followers)}</b>Followers</div><div><b>${num(t.likes)}</b>Total likes</div><div><b>${num(t.videos)}</b>Videos</div></div>
+ <span class="muted">Following ${num(t.following)}</span></div>
+ ${t.list.map(item).join("")||'<p class="empty">No posts yet</p>'}</div>`;
+}
+
+/* ---------- account and monetization ---------- */
+function account(){
+ $("view").innerHTML=`<div class="wrap pad"><div class="center"><div class="av xl">${letter(me.displayName)}</div><h2 style="margin-top:10px">${esc(me.displayName||"Friend")}</h2><div class="muted">${esc(me.email)}</div></div>
+ <button class="row" data-a="channel" data-id="${me.uid}">My channel<span>›</span></button>
+ <button class="row" data-a="create">Upload<span>›</span></button>
+ <button class="row" data-a="nav" data-v="money">Monetization<span>›</span></button>
+ <button class="row" data-a="logout">Log out<span>›</span></button></div>`;
+}
+async function money(){
+ $("view").innerHTML='<p class="empty">Loading...</p>';
+ let t;try{t=await totals(me.uid)}catch(e){$("view").innerHTML='<p class="empty">Could not load</p>';return}
+ if(cur.v!=="money")return;
+ const ok=Object.keys(GOAL).every(k=>t[k]>=GOAL[k]);
+ const bar=(label,k)=>`<div class="mrow"><span>${label}</span><span>${num(t[k])} / ${num(GOAL[k])}</span></div><div class="prog"><i style="width:${Math.min(100,t[k]/GOAL[k]*100)}%"></i></div>`;
+ $("view").innerHTML=`<div class="wrap pad"><h2>Monetization</h2><p style="margin-bottom:18px">${ok?"Congratulations, you are eligible":"Complete all three to apply"}</p>
+ ${bar("Followers","followers")}${bar("Views","views")}${bar("Likes","likes")}
+ <button class="btn" data-a="apply" ${ok?"":"disabled"}>Apply for monetization</button></div>`;
+}
+
+/* ---------- create and upload ---------- */
+function openSheet(html){$("sheetBody").innerHTML=html;$("sheet").classList.add("on")}
+function closeSheet(){$("sheet").classList.remove("on")}
+function createMenu(){
+ openSheet(`<h2>Create</h2>${[["video","🎬 Upload video"],["short","⚡ Create Short"],["live","🔴 Go live"],["post","📝 Create post"]].map(o=>`<button class="row" data-a="kind" data-v="${o[0]}">${o[1]}<span>›</span></button>`).join("")}<button class="btn grey" data-a="close">Cancel</button>`);
+}
+function choose(k){
+ if(k==="live"){toast("Live is coming soon");return}
+ uploadKind=k;
+ if(k==="post"){
+  openSheet(`<h2>Create post</h2><textarea id="postText" placeholder="What is on your mind?" maxlength="1000"></textarea>
+  <button class="btn" data-a="textpost">Post text</button><button class="btn grey" data-a="photo">Add a photo</button><button class="link" data-a="close">Cancel</button>`);
+  return;
+ }
+ pickFile("video/*");
+}
+function pickFile(accept){$("file").accept=accept;$("file").value="";$("file").click()}
+const newPost=data=>db.collection("posts").add({uid:me.uid,name:me.displayName||"Friend",likes:0,views:0,comments:[],created:Date.now(),...data});
+async function textPost(btn){
+ const text=$("postText").value.trim();if(!text){toast("Write something first");return}
+ btn.disabled=true;
+ try{await newPost({url:"",type:"text",kind:"post",caption:text});closeSheet();toast("Posted");go("home")}
+ catch(e){btn.disabled=false;toast("Post failed")}
+}
+$("file").onchange=async()=>{
+ const f=$("file").files[0];if(!f)return;
+ const k=uploadKind,isVideo=f.type.startsWith("video");
+ if(f.size>100*1024*1024){toast("File is too big, choose a file under 100 MB");return}
+ if(k!=="post"&&!isVideo){toast("Choose a video");return}
+ const typed=$("postText")?$("postText").value.trim():"";
+ const caption=(k==="post"&&typed)||prompt("Write a title");
+ if(caption===null)return;
+ closeSheet();toast("Uploading, do not close the app...");
+ const fd=new FormData();fd.append("file",f);fd.append("upload_preset",UPLOAD_PRESET);
+ try{
+  const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,{method:"POST",body:fd});
+  const j=await r.json();if(!j.secure_url)throw 0;
+  await newPost({url:j.secure_url,type:isVideo?"video":"image",kind:k,caption:caption.trim()});
+  toast("Uploaded");go(k==="short"?"shorts":"home");
+ }catch(e){toast("Upload failed, check internet and try again")}
+};
+
+/* ---------- all buttons ---------- */
+document.addEventListener("click",async e=>{
+ if(e.target===$("sheet")){closeSheet();return}
+ const b=e.target.closest("[data-a]");if(!b||!me)return;
+ const{a,id,v}=b.dataset;
+ if(a==="nav")go(v);
+ else if(a==="watch"||a==="channel")go(a,id);
+ else if(a==="filter"){filter=v;home()}
+ else if(a==="follow")follow(id,b);
+ else if(a==="like")like(id,b);
+ else if(a==="share")share(id);
+ else if(a==="play")b.paused?b.play():b.pause();
+ else if(a==="create")createMenu();
+ else if(a==="kind")choose(v);
+ else if(a==="close")closeSheet();
+ else if(a==="textpost")textPost(b);
+ else if(a==="photo")pickFile("image/*");
+ else if(a==="logout"){if(confirm("Log out?"))auth.signOut()}
+ else if(a==="apply"){
+  try{await db.collection("users").doc(me.uid).update({moneyApplied:Date.now()});toast("Application sent")}
+  catch(x){toast("Application failed")}
+ }
+});
+</script></body></html>
