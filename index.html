@@ -11,36 +11,33 @@
 *{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
 body{background:#030914;color:#fff}
 .screen{display:none;height:100dvh}.screen.on{display:flex;flex-direction:column}
-.dl{width:118px;height:118px;border-radius:50%;border:3px solid #00cfff;background:radial-gradient(circle at 35% 30%,#0a4d8c,#031426);display:grid;place-items:center;font-size:44px;font-weight:900;box-shadow:0 0 42px rgba(0,180,255,.5)}
+.dl{width:86px;height:86px;border-radius:50%;border:3px solid #00cfff;background:radial-gradient(circle at 35% 30%,#0a4d8c,#031426);display:grid;place-items:center;font-size:32px;font-weight:900;box-shadow:0 0 42px rgba(0,180,255,.5);margin:0 auto}
 .dl b{color:#00cfff}
-.logo{font-size:42px;font-weight:900;letter-spacing:3px;margin-top:20px}
+.logo{font-size:31px;font-weight:900;letter-spacing:3px;margin-top:20px;text-align:center}
 .logo span{color:#00cfff}
 #auth{padding:24px;justify-content:center;background:radial-gradient(circle at 50% -10%,#073763,#030914 62%)}
 .card{background:rgba(255,255,255,.05);border:1px solid #173d63;border-radius:26px;padding:24px}
 h2{margin-bottom:14px}
 input{width:100%;padding:15px;margin:7px 0;border-radius:14px;border:1px solid #1e4468;background:#081627;color:#fff;font-size:16px;outline:none}
 .btn{width:100%;padding:15px;border:0;border-radius:99px;background:linear-gradient(45deg,#0077ff,#00cfff);color:#fff;font-size:16px;font-weight:900;margin-top:11px}
-.btn:disabled{background:#26384d;color:#888}
-.btn2{background:#132a44}
+.btn:disabled{background:#26384d;color:#888}.btn2{background:#132a44}
 .link{color:#00cfff;text-align:center;margin-top:15px;font-weight:800}
 header{display:flex;align-items:center;gap:9px;padding:12px 14px;background:#030914;border-bottom:1px solid #102a47}
-header .logo{font-size:21px;flex:1;margin:0;letter-spacing:2px}
+header .logo{font-size:21px;flex:1;margin:0;letter-spacing:2px;text-align:left}
 .hbtn{background:#0b2138;border:1px solid #173d63;color:#fff;padding:9px 13px;border-radius:99px;font-weight:800}
 #page{flex:1;overflow-y:auto;padding-bottom:16px}
 nav{display:flex;background:#040d1a;border-top:1px solid #143354;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
 nav div{flex:1;text-align:center;font-size:11px;color:#cfe6f7;font-weight:700}
 nav b{display:block;font-size:24px;margin-bottom:2px}
-.plus b{width:52px;height:52px;margin:-18px auto 2px;background:linear-gradient(45deg,#0077ff,#00cfff);border:2px solid #b3ecff;border-radius:50%;line-height:48px;font-size:34px}
-.vcard{margin-bottom:22px}
-.thumb{width:100%;aspect-ratio:16/9;background:#000;position:relative}
+.plus b{width:52px;height:52px;margin:-18px auto 2px;background:linear-gradient(45deg,#0077ff,#00e5ff);border:2px solid #b3ecff;border-radius:50%;line-height:48px;font-size:34px}
+.vcard{margin-bottom:22px}.thumb{width:100%;aspect-ratio:16/9;background:#000;position:relative}
 .thumb video,.thumb img{width:100%;height:100%;object-fit:cover}
 .dur{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.82);padding:3px 8px;border-radius:6px;font-size:12px;font-weight:800}
 .liveTag{position:absolute;bottom:8px;left:8px;background:#e62117;padding:4px 9px;border-radius:6px;font-size:12px;font-weight:900}
 .vmeta{display:flex;gap:11px;padding:11px 13px 0}
 .av{width:44px;height:44px;border-radius:50%;background:linear-gradient(45deg,#073763,#0077ff);border:2px solid #00cfff;display:grid;place-items:center;font-weight:900;font-size:18px;flex:none;overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover}
-.vtitle{font-weight:800;font-size:16px;line-height:1.35}
-.vsub{color:#9dbede;font-size:13px;margin-top:3px}
+.vtitle{font-weight:800;font-size:16px;line-height:1.35}.vsub{color:#9dbede;font-size:13px;margin-top:3px}
 .actions{display:flex;gap:8px;padding:11px 13px 0;flex-wrap:wrap}
 .pill{background:#0e243c;border:1px solid #1e4468;color:#fff;padding:9px 15px;border-radius:99px;font-weight:800;font-size:14px}
 .pill.red{background:linear-gradient(45deg,#0077ff,#00cfff);border:0}
@@ -54,8 +51,7 @@ nav b{display:block;font-size:24px;margin-bottom:2px}
 .sacts{position:absolute;bottom:20px;right:9px;display:flex;flex-direction:column;gap:18px;text-align:center;font-size:12px;font-weight:800}
 .sact{width:53px;height:53px;background:rgba(6,28,52,.88);border:1px solid #1e5c8c;border-radius:50%;display:grid;place-items:center;font-size:24px;margin:auto}
 .banner{height:150px;background:linear-gradient(120deg,#02101f,#075985 55%,#00cfff 135%);display:flex;align-items:center;justify-content:center;flex-direction:column}
-.banner .logo{margin:0;font-size:34px}
-.banner small{letter-spacing:3px;color:#d6efff;font-weight:700}
+.banner .logo{margin:0;font-size:34px}.banner small{letter-spacing:3px;color:#d6efff;font-weight:700}
 .chanHead{padding:0 16px;margin-top:-46px}
 .bigav{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#0a4d8c,#031426);border:3px solid #00cfff;display:grid;place-items:center;font-size:40px;font-weight:900;overflow:hidden}
 .bigav img{width:100%;height:100%;object-fit:cover}
@@ -78,21 +74,18 @@ nav b{display:block;font-size:24px;margin-bottom:2px}
 .opt i{width:49px;height:49px;border-radius:50%;background:#0d2f52;display:grid;place-items:center;font-style:normal;font-size:23px}
 #toast{position:fixed;bottom:98px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:11px 18px;border-radius:99px;font-weight:800;display:none;z-index:99;max-width:92%;text-align:center}
 #err{color:#ff7b7b;text-align:center;margin-top:11px;font-size:14px}
-.empty{padding:90px 26px;text-align:center;line-height:2;color:#cfe6f7;font-size:17px}
-.pad{padding:16px}
+.empty{padding:90px 26px;text-align:center;line-height:2;color:#cfe6f7;font-size:17px}.pad{padding:16px}
 </style></head><body>
-
 <div id="auth" class="screen on">
-<div class="dl" style="width:86px;height:86px;font-size:32px;margin:0 auto">D<b>L</b></div>
-<div class="logo" style="font-size:31px;text-align:center">DOSTI <span>LINE</span></div>
-<p style="text-align:center;color:#9dbede;margin:7px 0 20px;font-weight:700">Design 4 • English Version 13</p>
+<div class="dl">D<b>L</b></div>
+<div class="logo">DOSTI <span>LINE</span></div>
+<p style="text-align:center;color:#9dbede;margin:7px 0 20px;font-weight:700">Design 4</p>
 <div class="card"><h2 id="aTitle" style="text-align:center">Welcome back</h2>
 <input id="aName" placeholder="Channel name" style="display:none">
 <input id="aEmail" type="email" placeholder="Email">
 <input id="aPass" type="password" placeholder="Password">
 <button class="btn" id="aBtn" onclick="doAuth()">Log in</button>
 <div id="err"></div><div class="link" id="aSwitch" onclick="toggleAuth()">Create new account</div></div></div>
-
 <div id="main" class="screen">
 <header><div class="logo">DOSTI <span>LINE</span></div>
 <button class="hbtn" onclick="showPage('money')">Earn $</button>
@@ -105,7 +98,6 @@ nav b{display:block;font-size:24px;margin-bottom:2px}
 <div onclick="showPage('search')"><b>⌕</b>Search</div>
 <div onclick="openChannel(me.uid)"><b>◉</b>Channel</div>
 </nav></div>
-
 <div id="sheet" onclick="if(event.target===this)closeSheet()">
 <div class="sheetIn"><h2>Create</h2>
 <div class="opt" onclick="pickKind('video')"><i>🎬</i>Upload a Video</div>
@@ -114,23 +106,14 @@ nav b{display:block;font-size:24px;margin-bottom:2px}
 <div class="opt" onclick="pickKind('live')"><i>🔴</i>Go Live</div>
 <button class="btn btn2" onclick="closeSheet()">Cancel</button>
 </div></div>
-
 <input type="file" id="file" hidden>
 <input type="file" id="logoFile" accept="image/*" hidden>
 <div id="toast"></div>
-
 <script>
 function scr(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));document.getElementById(id).classList.add("on")}
 const APP_LINK="https://hamzasaeed63705-cell.github.io/dosti-line/";
 const CLOUD_NAME="zhzxqoko",UPLOAD_PRESET="dostiline";
-firebase.initializeApp({
- apiKey:"AIzaSyDs5r7BGMt2rz-vmfGoby5sntzZ466jt5o",
- authDomain:"dosti-line.firebaseapp.com",
- projectId:"dosti-line",
- storageBucket:"dosti-line.firebasestorage.app",
- messagingSenderId:"208928080939",
- appId:"1:208928080939:web:eef44052ae7cb71394566e"
-});
+firebase.initializeApp({apiKey:"AIzaSyDs5r7BGMt2rz-vmfGoby5sntzZ466jt5o",authDomain:"dosti-line.firebaseapp.com",projectId:"dosti-line",storageBucket:"dosti-line.firebasestorage.app",messagingSenderId:"208928080939",appId:"1:208928080939:web:eef44052ae7cb71394566e"});
 const auth=firebase.auth(),db=firebase.firestore();
 var me=null;let myData={},signup=false,posts=[],users={},kind="video",seen=new Set(),curPage="home";
 const $=id=>document.getElementById(id);
@@ -158,9 +141,7 @@ async function doAuth(){
 auth.onAuthStateChanged(u=>{
  me=u;
  if(u){scr("main");
-  db.collection("users").doc(u.uid).get().then(d=>{
-   if(!d.exists)return db.collection("users").doc(u.uid).set({name:u.displayName||"Friend",channelName:u.displayName||"Friend",email:u.email,photo:"",followers:[],following:[],created:Date.now()});
-  }).catch(()=>{});
+  db.collection("users").doc(u.uid).get().then(d=>{if(!d.exists)return db.collection("users").doc(u.uid).set({name:u.displayName||"Friend",channelName:u.displayName||"Friend",email:u.email,photo:"",followers:[],following:[],created:Date.now()})}).catch(()=>{});
   db.collection("users").onSnapshot(s=>{users={};s.forEach(d=>users[d.id]={uid:d.id,...d.data()});myData=users[me.uid]||myData;refresh()});
   db.collection("posts").orderBy("created","desc").limit(80).onSnapshot(s=>{posts=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},e=>{$("page").innerHTML='<p class="empty">Posts could not load<br>'+esc(e.code)+'</p>'});
   showPage("home");
@@ -250,4 +231,5 @@ function showPage(k,keep){
 }
 function totals(uid){const mine=posts.filter(x=>x.uid===uid),u=users[uid]||{};return{mine,subs:(u.followers||[]).length,views:mine.reduce((a,x)=>a+(x.views||0),0),likes:mine.reduce((a,x)=>a+(x.likes||0),0)}}
 function openChannel(uid,tab){
- cur
+ curPage="channel";tab=tab||"all";const pg=$("page");pg.scrollTop=0;
+ const u=users[uid]||{name:"Friend",follow
