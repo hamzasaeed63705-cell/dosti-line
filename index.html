@@ -1,3 +1,4 @@
+
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Dosti Line</title>
@@ -232,4 +233,51 @@ function showPage(k,keep){
 function totals(uid){const mine=posts.filter(x=>x.uid===uid),u=users[uid]||{};return{mine,subs:(u.followers||[]).length,views:mine.reduce((a,x)=>a+(x.views||0),0),likes:mine.reduce((a,x)=>a+(x.likes||0),0)}}
 function openChannel(uid,tab){
  curPage="channel";tab=tab||"all";const pg=$("page");pg.scrollTop=0;
- const u=users[uid]||{name:"Friend",follow
+ const u=users[uid]||{name:"Friend",follow ${mine?`<button class="pill" onclick="editName()">✏️ Change channel name</button> <button class="pill" onclick="document.getElementById('logoFile').click()">🖼️ Change logo</button> <button class="pill red" onclick="showPage('money')">💲 Monetization</button>`:subBtn(uid)}</div>
+ <div class="tabs"><button class="tab ${tab==="all"?"on":""}" onclick="openChannel('${uid}','all')">Videos</button>
+ <button class="tab ${tab==="short"?"on":""}" onclick="openChannel('${uid}','short')">Shorts</button>
+ <button class="tab ${tab==="live"?"on":""}" onclick="openChannel('${uid}','live')">Live</button>
+ <button class="tab ${tab==="post"?"on":""}" onclick="openChannel('${uid}','post')">Posts</button></div>
+ <div class="grid">${list.map(x=>`<div class="gcard" onclick="countView('${x.id}')">${x.type==="video"?`<video src="${x.url}" controls playsinline></video>`:`<img src="${x.url}">`}
+ <div><b>${esc(x.caption||"Untitled")}</b><br><span style="color:#9dbede">${num(x.views)} views • ${num(x.likes)} likes</span></div></div>`).join("")}</div>
+ ${list.length?"":'<p class="empty">No videos yet</p>'}`;
+}
+async function editName(){
+ const n=prompt("New channel name",chanName(myData));if(!n||!n.trim())return;
+ try{await db.collection("users").doc(me.uid).set({channelName:n.trim(),name:n.trim()},{merge:true});await me.updateProfile({displayName:n.trim()});toast("Channel name changed");setTimeout(()=>openChannel(me.uid),600)}catch(e){toast("Failed, try again")}
+}
+$("logoFile").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;toast("Uploading logo...");
+ try{const url=await uploadFile(f);await db.collection("users").doc(me.uid).set({photo:url},{merge:true});toast("Logo changed");setTimeout(()=>openChannel(me.uid),600)}catch(err){toast(err.message||"Logo failed")}
+ e.target.value="";
+};
+function searchChannels(q){
+ q=q.trim().toLowerCase();if(!q){$("res").innerHTML="";return}
+ const list=Object.values(users).filter(u=>chanName(u).toLowerCase().includes(q));
+ const vids=posts.filter(p=>(p.caption||"").toLowerCase().includes(q)&&p.kind!=="short");
+ $("res").innerHTML=list.map(u=>`<div style="display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #143354">
+ <div onclick="openChannel('${u.uid}')">${avatar(u)}</div><div style="flex:1" onclick="openChannel('${u.uid}')"><b>${esc(chanName(u))}</b>
+ <div class="vsub">${num((u.followers||[]).length)} subscribers</div></div>${subBtn(u.uid)}</div>`).join("")
+ +vids.map(videoCard).join("")+(list.length||vids.length?"":'<p style="color:#888;padding:16px 0">Nothing found</p>');
+}
+function openSheet(){$("sheet").style.display="flex"}
+function closeSheet(){$("sheet").style.display="none"}
+function pickKind(k){kind=k;closeSheet();const f=$("file");f.accept=k==="post"?"image/*":k==="live"?"video/*,image/*":"video/*";f.click()}
+async function uploadFile(f){
+ const fd=new FormData();fd.append("file",f);fd.append("upload_preset",UPLOAD_PRESET);
+ const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,{method:"POST",body:fd});
+ const j=await r.json();if(!j.secure_url)throw new Error(j.error?j.error.message:"Upload failed");return j.secure_url;
+}
+$("file").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(f.size>100*1024*1024){toast("File is too big, choose a smaller one");return}
+ const cap=prompt(kind==="live"?"Live title":"Write a title")||"";toast("Uploading, do not close the app...");
+ try{
+  const url=await uploadFile(f);
+  await db.collection("posts").add({url,type:f.type.startsWith("video")?"video":"image",kind,caption:cap,uid:me.uid,name:chanName(myData),likes:0,views:0,viewedBy:[],likedBy:[],comments:[],created:Date.now()});
+  toast(kind==="live"?"You are live":"Posted");showPage(kind==="short"?"shorts":"home");
+ }catch(err){toast(err.message||"Upload failed")}
+ e.target.value="";
+};
+async function applyMoney(){try{await db.collection("users").doc(me.uid).set({moneyApplied:Date.now()},{merge:true});toast("Application sent")}catch(e){toast("Application failed")}}
+</script></body></html>
