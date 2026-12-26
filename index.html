@@ -11,23 +11,17 @@
 *{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
 body{background:#030914;color:#fff}
 .screen{display:none;height:100dvh}.screen.on{display:flex;flex-direction:column}
-#splash{align-items:center;justify-content:center;background:radial-gradient(circle at 50% 28%,#073763,#030914 68%)}
 .dl{width:118px;height:118px;border-radius:50%;border:3px solid #00cfff;background:radial-gradient(circle at 35% 30%,#0a4d8c,#031426);display:grid;place-items:center;font-size:44px;font-weight:900;box-shadow:0 0 42px rgba(0,180,255,.5)}
 .dl b{color:#00cfff}
 .logo{font-size:42px;font-weight:900;letter-spacing:3px;margin-top:20px}
 .logo span{color:#00cfff}
-.tag{color:#b9d6ee;margin-top:9px;font-weight:700;letter-spacing:2px;font-size:13px}
-.bar{width:170px;height:6px;background:#1c3049;border-radius:99px;margin-top:34px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0077ff,#00e5ff);animation:ld 1.6s forwards}
-@keyframes ld{to{width:100%}}
 #auth{padding:24px;justify-content:center;background:radial-gradient(circle at 50% -10%,#073763,#030914 62%)}
 .card{background:rgba(255,255,255,.05);border:1px solid #173d63;border-radius:26px;padding:24px}
 h2{margin-bottom:14px}
 input{width:100%;padding:15px;margin:7px 0;border-radius:14px;border:1px solid #1e4468;background:#081627;color:#fff;font-size:16px;outline:none}
-input:focus{border-color:#00cfff}
-.btn{width:100%;padding:15px;border:0;border-radius:99px;background:linear-gradient(45deg,#0077ff,#00cfff);color:#fff;font-size:16px;font-weight:900;margin-top:11px;box-shadow:0 10px 24px rgba(0,150,255,.35)}
-.btn:disabled{background:#26384d;color:#888;box-shadow:none}
-.btn2{background:#132a44;box-shadow:none}
+.btn{width:100%;padding:15px;border:0;border-radius:99px;background:linear-gradient(45deg,#0077ff,#00cfff);color:#fff;font-size:16px;font-weight:900;margin-top:11px}
+.btn:disabled{background:#26384d;color:#888}
+.btn2{background:#132a44}
 .link{color:#00cfff;text-align:center;margin-top:15px;font-weight:800}
 header{display:flex;align-items:center;gap:9px;padding:12px 14px;background:#030914;border-bottom:1px solid #102a47}
 header .logo{font-size:21px;flex:1;margin:0;letter-spacing:2px}
@@ -36,7 +30,7 @@ header .logo{font-size:21px;flex:1;margin:0;letter-spacing:2px}
 nav{display:flex;background:#040d1a;border-top:1px solid #143354;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
 nav div{flex:1;text-align:center;font-size:11px;color:#cfe6f7;font-weight:700}
 nav b{display:block;font-size:24px;margin-bottom:2px}
-.plus b{width:52px;height:52px;margin:-18px auto 2px;background:linear-gradient(45deg,#0077ff,#00e5ff);border:2px solid #b3ecff;border-radius:50%;line-height:48px;font-size:34px;box-shadow:0 0 24px rgba(0,190,255,.6)}
+.plus b{width:52px;height:52px;margin:-18px auto 2px;background:linear-gradient(45deg,#0077ff,#00cfff);border:2px solid #b3ecff;border-radius:50%;line-height:48px;font-size:34px}
 .vcard{margin-bottom:22px}
 .thumb{width:100%;aspect-ratio:16/9;background:#000;position:relative}
 .thumb video,.thumb img{width:100%;height:100%;object-fit:cover}
@@ -50,11 +44,9 @@ nav b{display:block;font-size:24px;margin-bottom:2px}
 .actions{display:flex;gap:8px;padding:11px 13px 0;flex-wrap:wrap}
 .pill{background:#0e243c;border:1px solid #1e4468;color:#fff;padding:9px 15px;border-radius:99px;font-weight:800;font-size:14px}
 .pill.red{background:linear-gradient(45deg,#0077ff,#00cfff);border:0}
-.pill.subbed{background:#0e243c;color:#cfe6f7}
 .postcard{background:#081627;border:1px solid #143354;margin:13px;border-radius:19px;padding:16px}
 .postcard img{width:100%;border-radius:13px;margin-top:11px}
 .shortsWrap{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
-.shortsWrap::-webkit-scrollbar{display:none}
 .short{height:100%;scroll-snap-align:start;position:relative;background:#000}
 .short video{width:100%;height:100%;object-fit:cover}
 .shade{position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(0,0,0,.9))}
@@ -65,13 +57,13 @@ nav b{display:block;font-size:24px;margin-bottom:2px}
 .banner .logo{margin:0;font-size:34px}
 .banner small{letter-spacing:3px;color:#d6efff;font-weight:700}
 .chanHead{padding:0 16px;margin-top:-46px}
-.bigav{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#0a4d8c,#031426);border:3px solid #00cfff;display:grid;place-items:center;font-size:40px;font-weight:900;overflow:hidden;box-shadow:0 0 28px rgba(0,180,255,.45)}
+.bigav{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#0a4d8c,#031426);border:3px solid #00cfff;display:grid;place-items:center;font-size:40px;font-weight:900;overflow:hidden}
 .bigav img{width:100%;height:100%;object-fit:cover}
 .stats{display:flex;gap:20px;margin:14px 0;color:#b9d6ee;font-size:13px;flex-wrap:wrap}
 .stats b{color:#fff;font-size:19px;display:block}
 .tabs{display:flex;gap:8px;padding:6px 14px;overflow-x:auto}
 .tab{border:1px solid #1e5c8c;color:#dff3ff;background:transparent;padding:9px 18px;border-radius:99px;font-weight:800;white-space:nowrap}
-.tab.on{background:#0077ff;border-color:#0077ff}
+.tab.on{background:#0077ff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:14px}
 .gcard{background:#081627;border:1px solid #143354;border-radius:15px;overflow:hidden}
 .gcard video,.gcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
@@ -81,27 +73,19 @@ nav b{display:block;font-size:24px;margin-bottom:2px}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,#0077ff,#00e5ff)}
 .mrow{display:flex;justify-content:space-between;margin-top:19px}
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;z-index:50;align-items:flex-end}
-.sheetIn{background:#081a2e;border-top:1px solid #1e5c8c;width:100%;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheetIn{background:#081a2e;width:100%;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
 .opt{display:flex;gap:15px;align-items:center;padding:15px 6px;font-size:17px;font-weight:800;border-bottom:1px solid #143354}
-.opt i{width:49px;height:49px;border-radius:50%;background:#0d2f52;border:1px solid #1e5c8c;display:grid;place-items:center;font-style:normal;font-size:23px}
+.opt i{width:49px;height:49px;border-radius:50%;background:#0d2f52;display:grid;place-items:center;font-style:normal;font-size:23px}
 #toast{position:fixed;bottom:98px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:11px 18px;border-radius:99px;font-weight:800;display:none;z-index:99;max-width:92%;text-align:center}
 #err{color:#ff7b7b;text-align:center;margin-top:11px;font-size:14px}
-.spin{width:40px;height:40px;border:4px solid #1c3049;border-top-color:#00cfff;border-radius:50%;margin:44px auto;animation:sp 1s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
 .empty{padding:90px 26px;text-align:center;line-height:2;color:#cfe6f7;font-size:17px}
 .pad{padding:16px}
 </style></head><body>
 
-<div id="splash" class="screen on">
-<div class="dl">D<b>L</b></div>
-<div class="logo">DOSTI <span>LINE</span></div>
-<div class="tag">DESIGN 4 • ENGLISH VERSION 11</div>
-<div class="bar"><i></i></div></div>
-
-<div id="auth" class="screen">
+<div id="auth" class="screen on">
 <div class="dl" style="width:86px;height:86px;font-size:32px;margin:0 auto">D<b>L</b></div>
 <div class="logo" style="font-size:31px;text-align:center">DOSTI <span>LINE</span></div>
-<p style="text-align:center;color:#9dbede;margin:7px 0 20px;font-weight:700">Design 4 • English Version 11</p>
+<p style="text-align:center;color:#9dbede;margin:7px 0 20px;font-weight:700">Design 4 • English Version 13</p>
 <div class="card"><h2 id="aTitle" style="text-align:center">Welcome back</h2>
 <input id="aName" placeholder="Channel name" style="display:none">
 <input id="aEmail" type="email" placeholder="Email">
@@ -136,9 +120,9 @@ nav b{display:block;font-size:24px;margin-bottom:2px}
 <div id="toast"></div>
 
 <script>
+function scr(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));document.getElementById(id).classList.add("on")}
 const APP_LINK="https://hamzasaeed63705-cell.github.io/dosti-line/";
-const CLOUD_NAME="zhzxqoko";
-const UPLOAD_PRESET="dostiline";
+const CLOUD_NAME="zhzxqoko",UPLOAD_PRESET="dostiline";
 firebase.initializeApp({
  apiKey:"AIzaSyDs5r7BGMt2rz-vmfGoby5sntzZ466jt5o",
  authDomain:"dosti-line.firebaseapp.com",
@@ -148,21 +132,14 @@ firebase.initializeApp({
  appId:"1:208928080939:web:eef44052ae7cb71394566e"
 });
 const auth=firebase.auth(),db=firebase.firestore();
-let me=null,myData={},signup=false,posts=[],users={},kind="video",seen=new Set(),curPage="home";
+var me=null;let myData={},signup=false,posts=[],users={},kind="video",seen=new Set(),curPage="home";
 const $=id=>document.getElementById(id);
 function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3200)}
-function scr(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on")}
-setTimeout(()=>{if($("splash").classList.contains("on"))scr(me?"main":"auth")},2500);
 function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function num(n){n=n||0;if(n>=1000000)return(n/1000000).toFixed(1)+"M";if(n>=1000)return(n/1000).toFixed(1)+"K";return n}
 function chanName(u){return (u&&(u.channelName||u.name))||"Friend"}
-function avatar(u,cls){cls=cls||"av";
- if(u&&u.photo)return `<div class="${cls}"><img src="${u.photo}"></div>`;
- return `<div class="${cls}">${esc(chanName(u)[0]||"D")}</div>`}
-function toggleAuth(){signup=!signup;$("aName").style.display=signup?"block":"none";
- $("aTitle").textContent=signup?"Create account":"Welcome back";
- $("aBtn").textContent=signup?"Sign up":"Log in";
- $("aSwitch").textContent=signup?"Already have an account? Log in":"Create new account";$("err").textContent=""}
+function avatar(u,cls){cls=cls||"av";if(u&&u.photo)return `<div class="${cls}"><img src="${u.photo}"></div>`;return `<div class="${cls}">${esc(chanName(u)[0]||"D")}</div>`}
+function toggleAuth(){signup=!signup;$("aName").style.display=signup?"block":"none";$("aTitle").textContent=signup?"Create account":"Welcome back";$("aBtn").textContent=signup?"Sign up":"Log in";$("aSwitch").textContent=signup?"Already have an account? Log in":"Create new account";$("err").textContent=""}
 async function doAuth(){
  const email=$("aEmail").value.trim(),pass=$("aPass").value,name=$("aName").value.trim();
  $("err").textContent="";$("aBtn").textContent="Please wait...";
@@ -174,139 +151,103 @@ async function doAuth(){
    await db.collection("users").doc(c.user.uid).set({name,channelName:name,email,photo:"",followers:[],following:[],created:Date.now()});
   }else await auth.signInWithEmailAndPassword(email,pass);
  }catch(e){
-  const m={"auth/invalid-email":"Enter a valid email","auth/weak-password":"Password must be at least 6 characters",
-  "auth/email-already-in-use":"This email already exists, log in","auth/user-not-found":"Account not found, create a new one",
-  "auth/wrong-password":"Wrong password","auth/invalid-credential":"Wrong email or password",
-  "auth/operation-not-allowed":"Email/Password is not enabled in Firebase",name:"Enter your channel name"};
-  $("err").textContent=m[e.code]||("Error: "+e.code);
-  $("aBtn").textContent=signup?"Sign up":"Log in";
+  const m={"auth/invalid-email":"Enter a valid email","auth/weak-password":"Password must be at least 6 characters","auth/email-already-in-use":"This email already exists, log in","auth/user-not-found":"Account not found, create a new one","auth/wrong-password":"Wrong password","auth/invalid-credential":"Wrong email or password","auth/operation-not-allowed":"Email/Password is not enabled in Firebase",name:"Enter your channel name"};
+  $("err").textContent=m[e.code]||("Error: "+e.code);$("aBtn").textContent=signup?"Sign up":"Log in";
  }
 }
 auth.onAuthStateChanged(u=>{
- setTimeout(async()=>{me=u;
-  if(u){scr("main");
-   try{
-    const d=await db.collection("users").doc(u.uid).get();
-    if(!d.exists)await db.collection("users").doc(u.uid).set({name:u.displayName||"Friend",channelName:u.displayName||"Friend",email:u.email,photo:"",followers:[],following:[],created:Date.now()});
-   }catch(e){}
-   db.collection("users").onSnapshot(s=>{users={};s.forEach(d=>users[d.id]={uid:d.id,...d.data()});myData=users[me.uid]||myData;refresh()});
-   db.collection("posts").orderBy("created","desc").limit(80).onSnapshot(s=>{
-    posts=s.docs.map(d=>({id:d.id,...d.data()}));refresh();
-   },e=>{$("page").innerHTML='<p class="empty">Posts could not load<br>'+esc(e.code)+'</p>'});
-   showPage("home");
-  }else scr("auth")},900);
+ me=u;
+ if(u){scr("main");
+  db.collection("users").doc(u.uid).get().then(d=>{
+   if(!d.exists)return db.collection("users").doc(u.uid).set({name:u.displayName||"Friend",channelName:u.displayName||"Friend",email:u.email,photo:"",followers:[],following:[],created:Date.now()});
+  }).catch(()=>{});
+  db.collection("users").onSnapshot(s=>{users={};s.forEach(d=>users[d.id]={uid:d.id,...d.data()});myData=users[me.uid]||myData;refresh()});
+  db.collection("posts").orderBy("created","desc").limit(80).onSnapshot(s=>{posts=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},e=>{$("page").innerHTML='<p class="empty">Posts could not load<br>'+esc(e.code)+'</p>'});
+  showPage("home");
+ }else scr("auth");
 });
 function logout(){if(confirm("Log out?"))auth.signOut()}
 function refresh(){if(curPage==="home"||curPage==="shorts")showPage(curPage,true)}
 function isSub(uid){return (myData.following||[]).includes(uid)}
-function subBtn(uid){
- if(uid===me.uid)return "";
- return `<button class="pill ${isSub(uid)?"subbed":"red"}" onclick="event.stopPropagation();subscribe('${uid}',this)">${isSub(uid)?"Subscribed":"🔔 Subscribe"}</button>`;
-}
+function subBtn(uid){if(uid===me.uid)return "";return `<button class="pill ${isSub(uid)?"":"red"}" onclick="event.stopPropagation();subscribe('${uid}',this)">${isSub(uid)?"Subscribed":"🔔 Subscribe"}</button>`}
 async function subscribe(uid,btn){
  const on=isSub(uid),FV=firebase.firestore.FieldValue;
  try{
   await db.collection("users").doc(me.uid).set({following:on?FV.arrayRemove(uid):FV.arrayUnion(uid)},{merge:true});
   await db.collection("users").doc(uid).set({followers:on?FV.arrayRemove(me.uid):FV.arrayUnion(me.uid)},{merge:true});
-  if(btn){btn.textContent=on?"🔔 Subscribe":"Subscribed";btn.className="pill "+(on?"red":"subbed")}
+  if(btn){btn.textContent=on?"🔔 Subscribe":"Subscribed";btn.className="pill "+(on?"red":"")}
   toast(on?"Unsubscribed":"Subscribed");
  }catch(e){toast("Failed, try again")}
 }
 async function countView(id){
  if(seen.has(id))return;seen.add(id);
- const p=posts.find(x=>x.id===id);
- if(p&&(p.viewedBy||[]).includes(me.uid))return;
- try{await db.collection("posts").doc(id).update({
-  views:firebase.firestore.FieldValue.increment(1),
-  viewedBy:firebase.firestore.FieldValue.arrayUnion(me.uid)})}catch(e){}
+ const p=posts.find(x=>x.id===id);if(p&&(p.viewedBy||[]).includes(me.uid))return;
+ try{await db.collection("posts").doc(id).update({views:firebase.firestore.FieldValue.increment(1),viewedBy:firebase.firestore.FieldValue.arrayUnion(me.uid)})}catch(e){}
 }
-function likeBtn(p){
- const liked=(p.likedBy||[]).includes(me.uid);
- return `<button class="pill" onclick="like('${p.id}',this)">${liked?"❤️":"🤍"} ${num(p.likes)}</button>`;
-}
+function likeBtn(p){return `<button class="pill" onclick="like('${p.id}',this)">${(p.likedBy||[]).includes(me.uid)?"❤️":"🤍"} ${num(p.likes)}</button>`}
 async function like(id,btn){
  const p=posts.find(x=>x.id===id);
  if(p&&(p.likedBy||[]).includes(me.uid)){toast("Already liked");return}
- if(btn&&btn.classList.contains("pill"))btn.textContent="❤️ "+num((p?p.likes||0:0)+1);
- else if(btn)btn.textContent="❤️";
- try{await db.collection("posts").doc(id).update({
-  likes:firebase.firestore.FieldValue.increment(1),
-  likedBy:firebase.firestore.FieldValue.arrayUnion(me.uid)})}catch(e){}
+ if(btn&&btn.classList.contains("pill"))btn.textContent="❤️ "+num((p?p.likes||0:0)+1);else if(btn)btn.textContent="❤️";
+ try{await db.collection("posts").doc(id).update({likes:firebase.firestore.FieldValue.increment(1),likedBy:firebase.firestore.FieldValue.arrayUnion(me.uid)})}catch(e){}
 }
 async function comment(id){
- const p=posts.find(x=>x.id===id);
- const old=(p&&p.comments||[]).map(c=>c.name+": "+c.text).join("\n");
+ const p=posts.find(x=>x.id===id),old=(p&&p.comments||[]).map(c=>c.name+": "+c.text).join("\n");
  const t=prompt((old?old+"\n\n":"")+"Write your comment");if(!t)return;
- try{await db.collection("posts").doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({name:chanName(myData),text:t,at:Date.now()})});
- toast("Comment posted")}catch(e){toast("Comment failed")}
+ try{await db.collection("posts").doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({name:chanName(myData),text:t,at:Date.now()})});toast("Comment posted")}catch(e){toast("Comment failed")}
 }
-function share(){
- if(navigator.share)navigator.share({title:"Dosti Line",text:"Watch my video on Dosti Line",url:APP_LINK});
- else{navigator.clipboard.writeText(APP_LINK);toast("Link copied")}
-}
+function share(){if(navigator.share)navigator.share({title:"Dosti Line",text:"Watch my video on Dosti Line",url:APP_LINK});else{navigator.clipboard.writeText(APP_LINK);toast("Link copied")}}
 async function delPost(id){if(confirm("Delete this?")){await db.collection("posts").doc(id).delete();toast("Deleted")}}
 function videoCard(p){
  const u=users[p.uid]||{name:p.name};
- return `<div class="vcard">
-  <div class="thumb" onclick="playVideo('${p.id}',this)">
-   ${p.type==="video"?`<video src="${p.url}" playsinline preload="metadata"></video><span class="dur">▶ Play</span>`
-    :p.url?`<img src="${p.url}">`:""}
-   ${p.kind==="live"?'<span class="liveTag">LIVE</span>':""}
-  </div>
-  <div class="vmeta">
-   <div onclick="openChannel('${p.uid}')">${avatar(u)}</div>
-   <div style="flex:1" onclick="openChannel('${p.uid}')">
-    <div class="vtitle">${esc(p.caption||"Untitled video")}</div>
-    <div class="vsub">${esc(chanName(u))} • ${num(p.views)} views</div>
-   </div>
-  </div>
-  <div class="actions">${likeBtn(p)}
-   <button class="pill" onclick="comment('${p.id}')">💬 ${(p.comments||[]).length}</button>
-   <button class="pill" onclick="share()">↗ Share</button>
-   ${subBtn(p.uid)}
-   ${p.uid===me.uid?`<button class="pill" onclick="delPost('${p.id}')">Delete</button>`:""}
-  </div></div>`;
+ return `<div class="vcard"><div class="thumb" onclick="playVideo('${p.id}',this)">
+ ${p.type==="video"?`<video src="${p.url}" playsinline preload="metadata"></video><span class="dur">▶ Play</span>`:p.url?`<img src="${p.url}">`:""}
+ ${p.kind==="live"?'<span class="liveTag">LIVE</span>':""}</div>
+ <div class="vmeta"><div onclick="openChannel('${p.uid}')">${avatar(u)}</div>
+ <div style="flex:1" onclick="openChannel('${p.uid}')"><div class="vtitle">${esc(p.caption||"Untitled video")}</div>
+ <div class="vsub">${esc(chanName(u))} • ${num(p.views)} views</div></div></div>
+ <div class="actions">${likeBtn(p)}<button class="pill" onclick="comment('${p.id}')">💬 ${(p.comments||[]).length}</button>
+ <button class="pill" onclick="share()">↗ Share</button>${subBtn(p.uid)}
+ ${p.uid===me.uid?`<button class="pill" onclick="delPost('${p.id}')">Delete</button>`:""}</div></div>`;
 }
-function playVideo(id,el){
- const v=el.querySelector("video");if(!v)return;
- document.querySelectorAll("video").forEach(x=>{if(x!==v)x.pause()});
- if(v.paused){v.controls=true;v.play().catch(()=>{});countView(id)}else v.pause();
-}
+function playVideo(id,el){const v=el.querySelector("video");if(!v)return;document.querySelectorAll("video").forEach(x=>{if(x!==v)x.pause()});if(v.paused){v.controls=true;v.play().catch(()=>{});countView(id)}else v.pause()}
 function showPage(k,keep){
  curPage=k;const pg=$("page");if(!keep)pg.scrollTop=0;
  if(k==="home"){
-  const list=posts.filter(p=>p.kind!=="short"&&p.kind!=="post");
-  const postList=posts.filter(p=>p.kind==="post");
+  const list=posts.filter(p=>p.kind!=="short"&&p.kind!=="post"),postList=posts.filter(p=>p.kind==="post");
   if(!list.length&&!postList.length){pg.innerHTML='<p class="empty">No videos yet<br>Tap + below to upload</p>';return}
   pg.innerHTML=list.map(videoCard).join("")+postList.map(p=>{
    const u=users[p.uid]||{name:p.name};
-   return `<div class="postcard"><div class="vmeta" style="padding:0">
-    <div onclick="openChannel('${p.uid}')">${avatar(u)}</div>
-    <div style="flex:1"><b onclick="openChannel('${p.uid}')">${esc(chanName(u))}</b>
-    <div class="vsub">${num(p.views)} views</div></div>${subBtn(p.uid)}</div>
-    <p style="margin-top:12px;line-height:1.6">${esc(p.caption||"")}</p>
-    ${p.url?`<img src="${p.url}" onclick="countView('${p.id}')">`:""}
-    <div class="actions" style="padding-left:0">${likeBtn(p)}
-    <button class="pill" onclick="comment('${p.id}')">💬 ${(p.comments||[]).length}</button>
-    <button class="pill" onclick="share()">↗ Share</button></div></div>`;
-  }).join("");
+   return `<div class="postcard"><div class="vmeta" style="padding:0"><div onclick="openChannel('${p.uid}')">${avatar(u)}</div>
+   <div style="flex:1"><b onclick="openChannel('${p.uid}')">${esc(chanName(u))}</b><div class="vsub">${num(p.views)} views</div></div>${subBtn(p.uid)}</div>
+   <p style="margin-top:12px;line-height:1.6">${esc(p.caption||"")}</p>${p.url?`<img src="${p.url}" onclick="countView('${p.id}')">`:""}
+   <div class="actions" style="padding-left:0">${likeBtn(p)}<button class="pill" onclick="comment('${p.id}')">💬 ${(p.comments||[]).length}</button>
+   <button class="pill" onclick="share()">↗ Share</button></div></div>`}).join("");
  }else if(k==="shorts"){
   const list=posts.filter(p=>p.kind==="short"&&p.type==="video");
   if(!list.length){pg.innerHTML='<p class="empty">No Shorts yet<br>Tap + and choose Create a Short</p>';return}
   pg.innerHTML='<div class="shortsWrap">'+list.map(p=>{
    const u=users[p.uid]||{name:p.name};
-   return `<div class="short" data-id="${p.id}">
-    <video src="${p.url}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>
-    <div class="shade"></div>
-    <div class="sinfo">
-     <div style="display:flex;gap:9px;align-items:center">
-      <div onclick="openChannel('${p.uid}')">${avatar(u)}</div>
-      <b onclick="openChannel('${p.uid}')">${esc(chanName(u))}</b>${subBtn(p.uid)}
-     </div>
-     <p style="margin-top:10px;line-height:1.5">${esc(p.caption||"")}</p>
-     <p style="color:#ddd;font-size:13px;margin-top:5px">${num(p.views)} views</p>
-    </div>
-    <div class="sacts">
-     <div><div class="sact" onclick="like('${p.id}',this)">${(p.likedBy||[]).includes(me.uid)?"❤️":"🤍"}</div>${num(p.likes)}</div>
-     <div><div class="sact" onclick="comment('${p.id}')">💬</div>${(p.comments||[]).length}</div>
-     <div><div class="sact" onclick="share()">↗</di<
+   return `<div class="short" data-id="${p.id}"><video src="${p.url}" loop playsinline onclick="this.paused?this.play():this.pause()"></video><div class="shade"></div>
+   <div class="sinfo"><div style="display:flex;gap:9px;align-items:center"><div onclick="openChannel('${p.uid}')">${avatar(u)}</div>
+   <b onclick="openChannel('${p.uid}')">${esc(chanName(u))}</b>${subBtn(p.uid)}</div>
+   <p style="margin-top:10px;line-height:1.5">${esc(p.caption||"")}</p><p style="color:#ddd;font-size:13px;margin-top:5px">${num(p.views)} views</p></div>
+   <div class="sacts"><div><div class="sact" onclick="like('${p.id}',this)">${(p.likedBy||[]).includes(me.uid)?"❤️":"🤍"}</div>${num(p.likes)}</div>
+   <div><div class="sact" onclick="comment('${p.id}')">💬</div>${(p.comments||[]).length}</div>
+   <div><div class="sact" onclick="share()">↗</div>Share</div></div></div>`}).join("")+"</div>";
+  const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector("video");if(e.intersectionRatio>.6){v.play().catch(()=>{});countView(e.target.dataset.id)}else{v.pause();v.currentTime=0}}),{threshold:.6});
+  document.querySelectorAll(".short").forEach(s=>io.observe(s));
+ }else if(k==="search"){
+  pg.innerHTML=`<div class="pad"><h2>Search channels</h2><input placeholder="Channel name" oninput="searchChannels(this.value)"><div id="res"></div></div>`;
+ }else if(k==="money"){
+  const t=totals(me.uid),ok=t.subs>=1000&&t.views>=10000&&t.likes>=1000;
+  const bar=(label,now,goal)=>`<div class="mrow"><span>${label}</span><b>${num(now)} / ${num(goal)}</b></div><div class="prog"><i style="width:${Math.min(100,now/goal*100)}%"></i></div>`;
+  pg.innerHTML=`<div class="pad"><h2>Monetization</h2></div><div class="mcard"><b style="font-size:18px">${ok?"Congratulations, you are eligible":"Complete these to earn money"}</b>
+  ${bar("Subscribers",t.subs,1000)}${bar("Views",t.views,10000)}${bar("Likes",t.likes,1000)}
+  <button class="btn" ${ok?"":"disabled"} onclick="applyMoney()">Apply for monetization</button>
+  <p style="color:#9dbede;line-height:1.9;margin-top:12px;font-size:14px">One person watching again and again counts as one view.</p></div>`;
+ }
+}
+function totals(uid){const mine=posts.filter(x=>x.uid===uid),u=users[uid]||{};return{mine,subs:(u.followers||[]).length,views:mine.reduce((a,x)=>a+(x.views||0),0),likes:mine.reduce((a,x)=>a+(x.likes||0),0)}}
+function openChannel(uid,tab){
+ cur
