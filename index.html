@@ -71,6 +71,94 @@ button{cursor:pointer;border:0}
 <button onclick="showChannel(me.uid)">👤<br>Channel</button>
 </div>
 </div>
+<script>
+var me=null,myData={},users={},posts=[],signup=false,kind='video',seen={};
+function $(id){return document.getElementById(id)}
+function toast(t){$('toast').innerText=t;$('toast').style.display='block';setTimeout(function(){$('toast').style.display='none'},3000)}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+firebase.initializeApp({apiKey:'AIzaSyDs5r7BGMt2rz-vmfGoby5sntzZ466jt5o',authDomain:'dosti-line.firebaseapp.com',projectId:'dosti-line',storageBucket:'dosti-line.firebasestorage.app',messagingSenderId:'208928080939',appId:'1:208928080939:web:eef44052ae7cb71394566e'});
+var auth=firebase.auth(),db=firebase.firestore();
+function toggleAuth(){signup=!signup;$('aName').style.display=signup?'block':'none';$('aTitle').innerText=signup?'Create account':'Welcome back';$('aBtn').innerText=signup?'Sign up':'Log in';$('aSwitch').innerText=signup?'Already have an account? Log in':'Create new account'}
+function doAuth(){
+ var email=$('aEmail').value.trim(),pass=$('aPass').value,name=$('aName').value.trim();
+ $('err').innerText='';$('aBtn').innerText='Please wait...';
+ var p;
+ if(signup){
+  if(!name){$('err').innerText='Enter your channel name';$('aBtn').innerText='Sign up';return}
+  p=auth.createUserWithEmailAndPassword(email,pass).then(function(c){
+   return db.collection('users').doc(c.user.uid).set({name:name,channelName:name,email:email,photo:'',followers:[],following:[],created:Date.now()});
+  });
+ }else{p=auth.signInWithEmailAndPassword(email,pass)}
+ p.catch(function(e){$('err').innerText='Wrong email or password';$('aBtn').innerText=signup?'Sign up':'Log in'});
+}
+auth.onAuthStateChanged(function(u){
+ me=u;
+ if(u){
+  $('auth').classList.remove('on');$('main').classList.add('on');
+  db.collection('users').onSnapshot(function(s){users={};s.forEach(function(d){users[d.id]=d.data();users[d.id].uid=d.id});myData=users[me.uid]||{}});
+  db.collection('posts').orderBy('created','desc').limit(80).onSnapshot(function(s){posts=[];s.forEach(function(d){var x=d.data();x.id=d.id;posts.push(x)});showHome()});
+ }else{$('main').classList.remove('on');$('auth').classList.add('on')}
+});
+function logout(){if(confirm('Log out?'))auth.signOut()}
+function nameOf(uid){var u=users[uid];return u?(u.channelName||u.name||'Friend'):'Friend'}
+function isSub(uid){return (myData.following||[]).indexOf(uid)>=0}
+function subBtn(uid){
+ if(uid==me.uid)return '';
+ return '<button class="pill '+(isSub(uid)?'':'blue')+'" onclick="subscribe(\''+uid+'\')">'+(isSub(uid)?'Subscribed':'Subscribe')+'</button>';
+}
+function subscribe(uid){
+ var on=isSub(uid),FV=firebase.firestore.FieldValue;
+ db.collection('users').doc(me.uid).set({following:on?FV.arrayRemove(uid):FV.arrayUnion(uid)},{merge:true});
+ db.collection('users').doc(uid).set({followers:on?FV.arrayRemove(me.uid):FV.arrayUnion(me.uid)},{merge:true});
+ toast(on?'Unsubscribed':'Subscribed');
+}
+function countView(id){
+ if(seen[id])return;seen[id]=1;
+ db.collection('posts').doc(id).update({views:firebase.firestore.FieldValue.increment(1)}).catch(function(){});
+}
+function like(id){
+ db.collection('posts').doc(id).update({likes:firebase.firestore.FieldValue.increment(1)}).then(function(){toast('Liked')});
+}
+function comment(id){
+ var t=prompt('Write your comment');if(!t)return;
+ db.collection('posts').doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({name:nameOf(me.uid),text:t})}).then(function(){toast('Comment posted')});
+}
+function share(){
+ var link='https://hamzasaeed63705-cell.github.io/dosti-line/app.html';
+ if(navigator.share)navigator.share({title:'Dosti Line',url:link});
+ else{navigator.clipboard.writeText(link);toast('Link copied')}
+}
+function card(p){
+ var h='<div class="vcard"><div class="thumb">';
+ if(p.type=='video')h+='<video src="'+p.url+'" controls playsinline onplay="countView(\''+p.id+'\')"></video>';
+ else if(p.url)h+='<img src="'+p.url+'">';
+ h+='</div><div class="meta"><div class="title">'+esc(p.caption||'Untitled')+'</div>';
+ h+='<div class="small" onclick="showChannel(\''+p.uid+'\')">'+esc(nameOf(p.uid))+' • '+(p.views||0)+' views</div></div>';
+ h+='<div class="actions"><button class="pill" onclick="like(\''+p.id+'\')">❤️ '+(p.likes||0)+'</button>';
+ h+='<button class="pill" onclick="comment(\''+p.id+'\')">💬 '+((p.comments||[]).length)+'</button>';
+ h+='<button class="pill" onclick="share()">Share</button>'+subBtn(p.uid)+'</div></div>';
+ return h;
+}
+function showHome(){
+ var list=posts.filter(function(p){return p.kind!='short'});
+ $('page').innerHTML=list.length?list.map(card).join(''):'<div class="empty">No videos yet<br>Tap + below to upload</div>';
+}
+function showShorts(){
+ var list=posts.filter(function(p){return p.kind=='short'&&p.type=='video'});
+ if(!list.length){$('page').innerHTML='<div class="empty">No Shorts yet</div>';return}
+ $('page').innerHTML='<div class="wrap">'+list.map(function(p){
+  return '<div class="short"><video src="'+p.url+'" loop playsinline onclick="this.paused?this.play():this.pause()" onplay="countView(\''+p.id+'\')"></video><div class="sinfo"><b>'+esc(nameOf(p.uid))+'</b> '+subBtn(p.uid)+'<p>'+esc(p.caption||'')+'</p><p>'+(p.views||0)+' views</p><button class="pill" onclick="like(\''+p.id+'\')">❤️ '+(p.likes||0)+'</button> <button class="pill" onclick="comment(\''+p.id+'\')">💬</button> <button class="pill" onclick="share()">Share</button></div></div>';
+ }).join('')+'</div>';
+}
+function showSearch(){
+ $('page').innerHTML='<div class="pad"><h2>Search</h2><input placeholder="Channel or video name" oninput="doSearch(this.value)"><div id="res"></div></div>';
+}
+function doSearch(q){
+ q=q.toLowerCase();var h='';
+ Object.keys(users).forEach(function(uid){
+  if(nameOf(uid).toLowerCase().indexOf(q)>=0)h+='<div class="meta"><b onclick="showChannel(\''+uid+'\')">'+esc(nameOf(uid))+'</b> '+subBtn(uid)+'</div>';
+ });
+ posts.forEach(function(p){if((p.caption||'').toLowerCase().indexOf(qhttps://hamzasaeed63705-cell.github.io/dosti-line/app.html
 
 <div id="sheet"><div class="box">
 <h3>Upload</h3>
