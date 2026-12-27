@@ -31,7 +31,7 @@ input,textarea,select{width:100%;background:#0c1830;border:1px solid #1d355f;col
 .short{position:relative;height:calc(100vh - 110px);margin-bottom:12px;background:#10203f;border-radius:14px;overflow:hidden}
 .short video{width:100%;height:100%;object-fit:cover}
 .short .info{position:absolute;left:12px;bottom:14px;right:70px;text-shadow:0 1px 4px #000}
-.short .side{position:absolute;right:10px;bottom:80px;display:flex;flex-direction:column;gap:14px}
+.short .side{position:absolute;right:10px;bottom:80px;display:flex;flex-direction:column;gap:8px}
 .side button{background:#0008;border:0;color:#fff;border-radius:50%;width:48px;height:48px;font-size:18px}
 .box{border:1px dashed #2f8bff;border-radius:12px;padding:18px;text-align:center}
 .panel{background:#0a1630;border:1px solid #1d355f;border-radius:12px;padding:14px;margin-bottom:12px}
@@ -53,7 +53,7 @@ nav .plus{width:46px;height:46px;border-radius:50%;background:#1267e8;color:#fff
   <p class="mute">Watch • Share • Create</p><br>
   <h2>Welcome Back</h2>
   <p class="mute">Login to continue to Dosti Line</p><br>
-  <input id="email" placeholder="Email or Phone Number">
+  <input id="email" type="email" placeholder="Email">
   <input id="pass" type="password" placeholder="Password">
   <button class="btn" onclick="login()">Login →</button>
   <p class="mute">Or continue with</p>
@@ -61,7 +61,7 @@ nav .plus{width:46px;height:46px;border-radius:50%;background:#1267e8;color:#fff
     <button class="btn white" onclick="soon()">Google</button>
     <button class="btn dark" onclick="soon()">Facebook</button>
   </div>
-  <p class="mute">Don't have an account? <span class="blue" onclick="soon()">Sign Up</span></p>
+  <p class="mute">Don't have an account? <span class="blue" onclick="signup()">Sign Up</span></p>
 </section>
 
 <section class="screen" id="home">
@@ -111,85 +111,166 @@ nav .plus{width:46px;height:46px;border-radius:50%;background:#1267e8;color:#fff
 </section>
 
 <section class="screen center" id="downloads">
-  <header><span>Downloads</span></header>
+  <header><span>Saved Videos</span></header>
   <div id="dlList" style="text-align:left"></div>
 </section>
 </div>
-
-<nav id="nav">
-  <button data-s="home" onclick="show('home')"><b>🏠</b>Home</button>
-  <button data-s="shorts" onclick="show('shorts')"><b>🎬</b>Shorts</button>
-  <button class="plus" onclick="show('upload')">+</button>
-  <button data-s="downloads" onclick="show('downloads')"><b>⬇️</b>Downloads</button>
-  <button data-s="channel" onclick="show('channel')"><b>👤</b>Profile</button>
-</nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// ===== Put your two Supabase values here =====
+const PROJECT_URL = 'YOUR_PROJECT_URL';
+const ANON_KEY = 'YOUR_ANON_KEY';
+// =============================================
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
-const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { alert('Storage is full'); } };
+const db = supabase.createClient(PROJECT_URL, ANON_KEY);
 
-let channels = load('dl_channels', [{id:1, name:'Dosti Line', logo:''}]);
-let current = load('dl_current', 1);
-let videos = [], db, category = 'All';
+let user = null, channels = [], videos = [], current = null, category = 'All';
+let liked = new Set(), saved = new Set(), subbed = new Set();
+const seen = new Set();
 
-const channel = id => channels.find(c => c.id === id) || channels[0];
+const ok = r => { if (r.error) { alert(r.error.message); throw r.error; } return r.data; };
+const channel = id => channels.find(c => c.id === id);
+const find = id => videos.find(v => v.id === id);
+const mineChannels = () => channels.filter(c => c.owner === user.id);
 const logoHTML = c => c.logo
-  ? `<div class="av" style="background-image:url('${c.logo}')"></div>`
+  ? `<div class="av" style="background-image:url('${esc(c.logo)}')"></div>`
   : `<div class="av">${esc(c.name.charAt(0).toUpperCase())}</div>`;
 
-/* IndexedDB: saves videos on this phone */
-const req = indexedDB.open('dostiline', 1);
-req.onupgradeneeded = () => req.result.createObjectStore('videos', {keyPath:'id'});
-req.onsuccess = () => {
-  db = req.result;
-  db.transaction('videos').objectStore('videos').getAll().onsuccess = e => {
-    videos = e.target.result.map(v => ({...v, url:URL.createObjectURL(v.file)}));
-    render();
-  };
-};
-const store = v => {
-  const {url, ...data} = v;
-  db.transaction('videos', 'readwrite').objectStore('videos').put(data);
-};
+async function loadData(){
+  channels = ok(await db.from('dl_channels').select('*, dl_subs(count)'))
+    .map(c => ({...c, subs: c.dl_subs[0].count}));
+  if (!mineChannels().length) {
+    const name = user.user_metadata.name || user.email.split('@')[0];
+    const c = ok(await db.from('dl_channels').insert({owner:user.id, name:name.slice(0,40)}).select().single());
+    channels.push({...c, subs:0});
+  }
+  if (!mineChannels().some(c => c.id === current)) current = mineChannels()[0].id;
 
-function show(id){
-  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.s === id));
+  videos = ok(await db.from('dl_videos').select('*, dl_likes(count), dl_comments(count)')
+      .order('created_at', {ascending:false}).limit(100))
+    .map(v => ({...v, likes:v.dl_likes[0].count, comments:v.dl_comments[0].count}));
+  const own = async (table, col) =>
+    new Set(ok(await db.from(table).select(col).eq('user_id', user.id)).map(r => r[col]));
+  liked = await own('dl_likes', 'video_id');
+  saved = await own('dl_saves', 'video_id');
+  subbed = await own('dl_subs', 'channel_id');
+
+  // A shared link opens that video first
+  const id = Number(new URLSearchParams(location.search).get('v'));
+  if (id && find(id)) videos.sort((a, b) => (b.id === id) - (a.id === id));
+}
+
+async function show(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === name));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.s === name));
   document.querySelectorAll('video').forEach(v => v.pause());
-  $('nav').style.display = id === 'login' ? 'none' : 'flex';
-  render();
+  $('nav').style.display = name === 'login' ? 'none' : 'flex';
+  if (name !== 'login' && user) { await loadData(); render(); }
 }
-function login(){
-  if(!$('email').value.trim() || !$('pass').value) return alert('Enter email and password');
-  $('pass').value = '';
-  save('dl_logged', true);
-  show('home');
-}
-function logout(){ save('dl_logged', false); show('login'); }
-function soon(){ alert('This needs Firebase setup'); }
 
+/* Login */
+async function login(){
+  const email = $('email').value.trim(), password = $('pass').value;
+  if (!email || !password) return alert('Enter email and password');
+  user = ok(await db.auth.signInWithPassword({email, password})).user;
+  $('pass').value = '';
+  openApp();
+}
+async function signup(){
+  const email = $('email').value.trim(), password = $('pass').value;
+  if (!email || password.length < 6) return alert('Type your email and a password (at least 6) above, then tap Sign Up');
+  const data = ok(await db.auth.signUp({email, password}));
+  if (!data.session) return alert('Check your email to confirm your account, then log in');
+  user = data.user;
+  openApp();
+}
+function openApp(){
+  const id = Number(new URLSearchParams(location.search).get('v'));
+  loadData().then(() => show(id && find(id) && find(id).type === 'short' ? 'shorts' : 'home'));
+}
+async function logout(){ ok(await db.auth.signOut() ); location.reload(); }
+function soon(){ alert('Not available yet'); }
+
+/* Buttons */
+const btnText = (kind, v) => ({
+  like: `👍<br><small>${v.likes}</small>`,
+  comment: `💬<br><small>${v.comments}</small>`,
+  save: saved.has(v.id) ? '✅' : '🔖',
+  sub: subbed.has(v.channel_id) ? '✔️' : '➕'
+})[kind];
+const titles = {like:'Like', comment:'Comment', save:'Save', sub:'Subscribe', share:'Copy link', download:'Download'};
+
+function buttons(v, cls){
+  const own = channel(v.channel_id).owner === user.id;
+  const b = (kind, text) => `<button class="${cls}" style="width:${cls ? 'auto' : '48px'}" title="${titles[kind]}"
+    data-kind="${kind}" data-id="${v.id}" onclick="${kind}(${v.id})">${text}</button>`;
+  return b('like', btnText('like', v)) + b('comment', btnText('comment', v)) + b('save', btnText('save', v))
+    + (own ? '' : b('sub', btnText('sub', v))) + b('share', '🔗') + b('download', '⬇');
+}
+function paint(){
+  document.querySelectorAll('[data-kind]').forEach(el => {
+    const v = find(Number(el.dataset.id)), kind = el.dataset.kind;
+    if (!v || kind === 'share' || kind === 'download') return;
+    el.innerHTML = btnText(kind, v);
+    if (kind === 'like') el.style.outline = liked.has(v.id) ? '2px solid #2f8bff' : 'none';
+  });
+}
+
+async function toggle(table, col, value, set){
+  if (set.has(value)) {
+    ok(await db.from(table).delete().eq(col, value).eq('user_id', user.id));
+    set.delete(value); return -1;
+  }
+  ok(await db.from(table).insert({[col]:value, user_id:user.id}));
+  set.add(value); return 1;
+}
+async function like(id){ find(id).likes += await toggle('dl_likes', 'video_id', id, liked); paint(); }
+async function save(id){
+  await toggle('dl_saves', 'video_id', id, saved);
+  paint();
+  if ($('downloads').classList.contains('on')) render();
+}
+async function sub(id){
+  const c = channel(find(id).channel_id);
+  c.subs += await toggle('dl_subs', 'channel_id', c.id, subbed);
+  paint();
+}
+async function comment(id){
+  const list = ok(await db.from('dl_comments').select('name, body').eq('video_id', id).order('created_at'));
+  const t = prompt(list.slice(-15).map(c => c.name + ': ' + c.body).join('\n') + '\n\nWrite a comment:');
+  if (!t || !t.trim()) return;
+  ok(await db.from('dl_comments').insert({video_id:id, user_id:user.id, name:channel(current).name, body:t.trim().slice(0,500)}));
+  find(id).comments = list.length + 1;
+  paint();
+}
+async function share(id){
+  const link = location.origin + location.pathname + '?v=' + id;
+  try { await navigator.clipboard.writeText(link); alert('Link copied'); }
+  catch (e) { prompt('Copy this link', link); }
+}
+function download(id){ location.href = find(id).url + '?download'; }
+async function view(id){
+  if (seen.has(id)) return;
+  seen.add(id);
+  ok(await db.rpc('dl_add_view', {vid:id}));
+}
+
+/* Screens */
 function card(v){
-  const c = channel(v.channelId);
+  const c = channel(v.channel_id);
   return `<div class="card">
-    <video src="${v.url}" controls playsinline preload="metadata" onplay="view(${v.id})"></video>
+    <video src="${esc(v.url)}" controls playsinline preload="metadata" onplay="view(${v.id})"></video>
     <div class="row" style="margin-top:8px">${logoHTML(c)}
-      <div style="flex:1"><b>${esc(v.title)}</b><div class="mute">${esc(c.name)} • ${v.views || 0} views</div></div>
-      <button class="btn dark" style="width:auto" onclick="like(${v.id})">👍 ${v.likes}</button>
-      <button class="btn dark" style="width:auto" onclick="download(${v.id})">⬇</button>
-    </div></div>`;
+      <div style="flex:1;text-align:left"><b>${esc(v.title)}</b><div class="mute">${esc(c.name)} • ${v.views} views</div></div></div>
+    <div class="row" style="flex-wrap:wrap">${buttons(v, 'btn dark')}</div></div>`;
 }
 function short(v){
-  const c = channel(v.channelId);
+  const c = channel(v.channel_id);
   return `<div class="short">
-    <video src="${v.url}" loop playsinline onplay="view(${v.id})" onclick="this.paused?this.play():this.pause()"></video>
-    <div class="info"><div class="row">${logoHTML(c)}<b>${esc(c.name)}</b></div>
-      <p>${esc(v.title)}</p><p class="mute">🎵 Original audio - ${esc(c.name)}</p></div>
-    <div class="side">
-      <button onclick="like(${v.id})">👍<br><small>${v.likes}</small></button>
-      <button onclick="comment(${v.id})">💬<br><small>${v.comments.length}</small></button>
-      <button onclick="share(${v.id})">↪</button>
-    </div></div>`;
+    <video src="${esc(v.url)}" loop playsinline preload="metadata" onplay="view(${v.id})" onclick="this.paused?this.play():this.pause()"></video>
+    <div class="info"><div class="row">${logoHTML(c)}<b>${esc(c.name)}</b></div><p>${esc(v.title)}</p></div>
+    <div class="side">${buttons(v, '')}</div></div>`;
 }
 
 function render(){
@@ -200,105 +281,108 @@ function render(){
   $('shortFeed').innerHTML = videos.filter(v => v.type === 'short').map(short).join('') || '<p class="mute center">No Shorts yet.</p>';
 
   const c = channel(current);
-  const mine = videos.filter(v => v.channelId === c.id);
-  const likes = mine.reduce((t, v) => t + v.likes, 0);
-  const views = mine.reduce((t, v) => t + (v.views || 0), 0);
-  const subs = c.subs || 0;
+  const mine = videos.filter(v => v.channel_id === c.id);
   $('chLogo').style.backgroundImage = c.logo ? `url('${c.logo}')` : '';
   $('chLogo').textContent = c.logo ? '' : c.name.charAt(0).toUpperCase();
   $('chName').textContent = c.name;
-  $('chStats').textContent = `${mine.length} videos • ${subs} subscribers`;
-  $('chSelect').innerHTML = channels.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+  $('chStats').textContent = `${mine.length} videos • ${c.subs} subscribers`;
+  $('chSelect').innerHTML = mineChannels().map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
   $('myVideos').innerHTML = mine.map(card).join('');
-  $('dlList').innerHTML = '<p class="mute">Tap ⬇ on a video to save it to your Downloads folder.</p>';
-  $('reqs').innerHTML = [['Subscribers',subs,1000],['Likes',likes,500],['Views',views,10000]]
-    .map(([n,a,m]) => `<div>${n}: ${a} / ${m}</div><div class="bar"><i style="width:${Math.min(100, a/m*100)}%"></i></div>`).join('');
+  $('dlList').innerHTML = videos.filter(v => saved.has(v.id)).map(card).join('') || '<p class="mute">No saved videos yet.</p>';
+  $('reqs').innerHTML = stats().map(([n,a,m]) => `<div>${n}: ${a} / ${m}</div><div class="bar"><i style="width:${Math.min(100, a/m*100)}%"></i></div>`).join('');
+  paint();
+}
+function stats(){
+  const c = channel(current), mine = videos.filter(v => v.channel_id === c.id);
+  return [['Subscribers', c.subs, 1000],
+    ['Likes', mine.reduce((t, v) => t + v.likes, 0), 500],
+    ['Views', mine.reduce((t, v) => t + v.views, 0), 10000]];
 }
 
 /* Channel */
+async function updateChannel(change){
+  ok(await db.from('dl_channels').update(change).eq('id', current));
+  Object.assign(channel(current), change);
+  render();
+}
 function editName(){
   const n = prompt('New channel name:', channel(current).name);
-  if(n && n.trim()){ channel(current).name = n.trim().slice(0,40); save('dl_channels', channels); render(); }
+  if (n && n.trim()) updateChannel({name:n.trim().slice(0,40)});
 }
 function setLogo(input){
   const f = input.files[0];
-  if(!f) return;
+  if (!f) return;
   const img = new Image();
   img.onload = () => {
     const cv = document.createElement('canvas');
     cv.width = cv.height = 200;
     const s = Math.min(img.width, img.height);
     cv.getContext('2d').drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, 200, 200);
-    channel(current).logo = cv.toDataURL('image/jpeg', 0.85);
-    save('dl_channels', channels);
     URL.revokeObjectURL(img.src);
-    render();
+    updateChannel({logo:cv.toDataURL('image/jpeg', 0.85)});
   };
   img.src = URL.createObjectURL(f);
   input.value = '';
 }
-function newChannel(){
+async function newChannel(){
   const n = prompt('Channel name:');
-  if(!n || !n.trim()) return;
-  current = Date.now();
-  channels.push({id:current, name:n.trim().slice(0,40), logo:''});
-  save('dl_channels', channels); save('dl_current', current); render();
+  if (!n || !n.trim()) return;
+  const c = ok(await db.from('dl_channels').insert({owner:user.id, name:n.trim().slice(0,40)}).select().single());
+  channels.push({...c, subs:0});
+  current = c.id;
+  render();
 }
-function switchChannel(id){ current = Number(id); save('dl_current', current); render(); }
+function switchChannel(id){ current = Number(id); render(); }
 
-/* Video */
+/* Upload */
 function preview(){
   const f = $('file').files[0];
-  if(f){ $('prev').src = URL.createObjectURL(f); $('prev').hidden = false; }
+  if (f) { $('prev').src = URL.createObjectURL(f); $('prev').hidden = false; }
 }
-function upload(){
-  const f = $('file').files[0], t = $('title').value.trim();
-  if(!f || !t) return alert('Select a video and enter a title');
-  const v = {id:Date.now(), file:f, title:t, desc:$('desc').value, cat:$('cat').value,
-    type:$('type').value, channelId:current, likes:0, views:0, comments:[], url:URL.createObjectURL(f)};
-  videos.unshift(v); store(v);
-  $('file').value = $('title').value = $('desc').value = '';
-  $('prev').hidden = true;
-  show(v.type === 'short' ? 'shorts' : 'home');
-}
-const find = id => videos.find(v => v.id === id);
-const seen = new Set();
-function view(id){
-  if(seen.has(id)) return;
-  seen.add(id);
-  const v = find(id); v.views = (v.views || 0) + 1; store(v);
-}
-function like(id){ const v = find(id); v.likes = v.likes ? 0 : 1; store(v); render(); }
-function comment(id){
-  const v = find(id);
-  const t = prompt(v.comments.join('\n') + '\n\nWrite a comment:');
-  if(t && t.trim()){ v.comments.push(t.trim()); store(v); render(); }
-}
-function share(id){
-  const v = find(id);
-  if(navigator.canShare && navigator.canShare({files:[v.file]})) navigator.share({files:[v.file], title:v.title});
-  else alert('Share is not available on this phone');
-}
-function download(id){
-  const v = find(id), a = document.createElement('a');
-  a.href = v.url; a.download = v.file.name || 'video.mp4'; a.click();
+let uploading = false;
+async function upload(){
+  const f = $('file').files[0], title = $('title').value.trim();
+  if (!f || !title) return alert('Select a video and enter a title');
+  if (f.size > 50 * 1024 * 1024) return alert('Video must be under 50MB');
+  if (uploading) return;
+  uploading = true;
+  alert('Uploading. Please wait after tapping OK.');
+  try {
+    const path = user.id + '/' + Date.now() + '.' + f.name.split('.').pop();
+    ok(await db.storage.from('dosti').upload(path, f));
+    const url = db.storage.from('dosti').getPublicUrl(path).data.publicUrl;
+    const type = $('type').value;
+    ok(await db.from('dl_videos').insert({channel_id:current, title, description:$('desc').value, cat:$('cat').value, type, url}));
+    $('file').value = $('title').value = $('desc').value = '';
+    $('prev').hidden = true;
+    show(type === 'short' ? 'shorts' : 'home');
+  } finally { uploading = false; }
 }
 function search(){
   const q = prompt('Search:');
-  if(q === null) return;
-  $('feed').innerHTML = videos.filter(v => v.title.toLowerCase().includes(q.toLowerCase())).map(card).join('') || '<p class="mute">Nothing found</p>';
+  if (q === null) return;
+  show('home').then(() => {
+    $('feed').innerHTML = videos.filter(v => v.title.toLowerCase().includes(q.toLowerCase())).map(card).join('') || '<p class="mute">Nothing found</p>';
+    paint();
+  });
 }
 function apply(){
-  const c = channel(current);
-  const mine = videos.filter(v => v.channelId === c.id);
-  const ok = (c.subs || 0) >= 1000 &&
-    mine.reduce((t, v) => t + v.likes, 0) >= 500 &&
-    mine.reduce((t, v) => t + (v.views || 0), 0) >= 10000;
-  alert(ok ? 'You are eligible. A server is needed to send your application.'
-           : 'Not eligible yet: 1000 subscribers, 500 likes and 10,000 views are required.');
+  alert(stats().every(([n,a,m]) => a >= m)
+    ? 'You are eligible. Applications are not open yet.'
+    : 'Not eligible yet: 1000 subscribers, 500 likes and 10,000 views are required.');
 }
 
-show(load('dl_logged', false) ? 'home' : 'login');
+db.auth.getSession().then(({data}) => {
+  if (data.session) { user = data.session.user; openApp(); }
+});
 </script>
 </body>
 </html>
+
+<nav id="nav">
+  <button data-s="home" onclick="show('home')"><b>🏠</b>Home</button>
+  <button data-s="shorts" onclick="show('shorts')"><b>🎬</b>Shorts</button>
+  <button class="plus" onclick="show('upload')">+</button>
+  <button data-s="downloads" onclick="show('downloads')"><b>🔖</b>Saved</button>
+  <button data-s="channel" onclick="show('channel')"><b>👤</b>Profile</button>
+</nav>
