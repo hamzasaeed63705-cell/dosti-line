@@ -1,209 +1,7 @@
- liye: node server.js  (Node 18+, koi npm install nahi)
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
-
-const PORT = process.env.PORT || 3000;
-const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
-const UP = path.join(DATA, 'uploads');
-const DBF = path.join(DATA, 'db.json');
-fs.mkdirSync(UP, { recursive: true });
-
-// Monetization ki shartein
-const GOALS = { subs: 1000, views: 10000, likes: 500 };
-
-let db = { users: [], videos: [], sessions: {}, messages: [] };
-if (fs.existsSync(DBF)) db = JSON.parse(fs.readFileSync(DBF, 'utf8'));
-const save = () => { fs.writeFileSync(DBF + '.tmp', JSON.stringify(db)); fs.renameSync(DBF + '.tmp', DBF); };
-const id = () => crypto.randomBytes(12).toString('hex');
-const hash = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
-const clean = (s, n) => String(s || '').trim().slice(0, n);
-const fail = (code, msg) => { throw Object.assign(new Error(msg), { code }); };
-
-const VIDEO = { 'video/mp4': '.mp4', 'video/quicktime': '.mov', 'video/webm': '.webm' };
-const IMAGE = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
-const MIME = { '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
-
-function channel(u, me) {
-  const vids = db.videos.filter(v => v.owner === u.id && (v.public || (me && me.id === u.id)));
-  return { id: u.id, name: u.name, bio: u.bio, logo: u.logo, banner: u.banner,
-    subscribers: u.subs.length, videos: vids.length,
-    likes: vids.reduce((a, v) => a + v.likes.length, 0),
-    views: vids.reduce((a, v) => a + v.views.length, 0),
-    subscribed: !!me && u.subs.includes(me.id) };
-}
-function video(v, me) {
-  return { id: v.id, title: v.title, desc: v.desc, category: v.category, file: v.file, public: v.public,
-    comments: v.comments, download: v.download, short: v.short, created: v.created,
-    views: v.views.length, likes: v.likes.length,
-    liked: !!me && v.likes.includes(me.id), saved: !!me && me.saved.includes(v.id),
-    channel: channel(db.users.find(u => u.id === v.owner), me) };
-}
-function body(req) {
-  return new Promise((ok, no) => {
-    let s = '';
-    req.on('data', d => { s += d; if (s.length > 1e5) req.destroy(); });
-    req.on('end', () => { try { ok(JSON.parse(s || '{}')); } catch { no(Object.assign(new Error('Galat data'), { code: 400 })); } });
-  });
-}
-// File seedha disk par likhi jati hai (memory mein jama nahi hoti)
-function receive(req, types, maxMB) {
-  const ext = types[req.headers['content-type']];
-  if (!ext) fail(415, 'Ye file type allowed nahi');
-  const name = id() + ext, full = path.join(UP, name);
-  return new Promise((ok, no) => {
-    let size = 0, done = false;
-    const out = fs.createWriteStream(full);
-    const stop = e => { if (done) return; done = true; out.destroy(); fs.rm(full, { force: true }, () => {}); no(e); };
-    req.on('data', d => { size += d.length; if (size > maxMB * 1048576) { stop(Object.assign(new Error(`File ${maxMB}MB se bari hai`), { code: 413 })); req.resume(); } });
-    req.on('aborted', () => stop(new Error('Upload ruk gaya')));
-    out.on('error', stop);
-    out.on('finish', () => { if (done) return; done = true; size ? ok(name) : no(Object.assign(new Error('Khali file'), { code: 400 })); });
-    req.pipe(out);
-  });
-}
-function sendFile(req, res, file, type) {
-  fs.stat(file, (err, st) => {
-    if (err) { res.writeHead(404); return res.end('Not found'); }
-    const head = { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'X-Content-Type-Options': 'nosniff' };
-    let start = 0, end = st.size - 1, code = 200;
-    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
-    if (m && (m[1] || m[2])) {
-      if (m[1]) { start = +m[1]; if (m[2]) end = Math.min(+m[2], end); }
-      else start = Math.max(st.size - +m[2], 0);
-      if (start > end) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); return res.end(); }
-      code = 206; head['Content-Range'] = `bytes ${start}-${end}/${st.size}`;
-    }
-    head['Content-Length'] = end - start + 1;
-    res.writeHead(code, head);
-    fs.createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res);
-  });
-}
-
-const tries = {};
-async function api(req, url) {
-  const p = url.pathname.slice(5).split('/'), m = req.method;
-  const token = (req.headers.authorization || '').slice(7);
-  const me = db.users.find(u => u.id === db.sessions[token]);
-
-  if (m === 'POST' && (p[0] === 'signup' || p[0] === 'login')) {
-    const b = await body(req);
-    const login = clean(b.login, 80).toLowerCase(), pw = String(b.password || '');
-    if (!login || pw.length < 6) fail(400, 'Phone/Email aur kam az kam 6 huroof ka password likhein');
-    let u = db.users.find(x => x.login === login);
-    if (p[0] === 'signup') {
-      if (u) fail(409, 'Ye account pehle se maujood hai');
-      const salt = id();
-      u = { id: id(), login, salt, pass: hash(pw, salt), name: clean(b.name, 40) || 'Mera Channel', bio: '', logo: '', banner: '', subs: [], saved: [] };
-      db.users.push(u);
-    } else {
-      const t = tries[login] || (tries[login] = { n: 0, at: Date.now() });
-      if (Date.now() - t.at > 600000) { t.n = 0; t.at = Date.now(); }
-      if (++t.n > 10) fail(429, '10 minute baad koshish karein');
-      if (!u || u.pass !== hash(pw, u.salt)) fail(401, 'Ghalat login ya password');
-      delete tries[login];
-    }
-    const tk = id() + id();
-    db.sessions[tk] = u.id; save();
-    return { token: tk, user: channel(u, u) };
-  }
-  if (!me) fail(401, 'Pehle login karein');
-
-  if (p[0] === 'logout') { delete db.sessions[token]; save(); return {}; }
-  if (p[0] === 'me') return channel(me, me);
-  if (p[0] === 'profile' && m === 'POST') {
-    const b = await body(req);
-    if (clean(b.name, 40)) me.name = clean(b.name, 40);
-    if (b.bio !== undefined) me.bio = clean(b.bio, 150);
-    save(); return channel(me, me);
-  }
-  if ((p[0] === 'logo' || p[0] === 'banner') && m === 'PUT') {
-    const file = await receive(req, IMAGE, 5);
-    if (me[p[0]]) fs.rm(path.join(UP, me[p[0]]), { force: true }, () => {});
-    me[p[0]] = file; save(); return channel(me, me);
-  }
-  if (p[0] === 'videos' && m === 'PUT') {
-    const q = url.searchParams;
-    const file = await receive(req, VIDEO, 2048);
-    const v = { id: id(), owner: me.id, file, title: clean(q.get('title'), 100) || 'Meri video', desc: clean(q.get('desc'), 500),
-      category: ['Music', 'Vlog', 'Comedy', 'Live'].includes(q.get('category')) ? q.get('category') : 'All',
-      public: q.get('public') === '1', allowComments: true, comments: [], download: q.get('download') === '1',
-      short: q.get('short') === '1', created: Date.now(), views: [], likes: [] };
-    v.allowComments = q.get('comments') === '1';
-    db.videos.unshift(v); save(); return video(v, me);
-  }
-  if (p[0] === 'videos' && m === 'GET') {
-    const s = (url.searchParams.get('q') || '').toLowerCase(), owner = url.searchParams.get('owner');
-    return db.videos.filter(v => (v.public || v.owner === me.id) && (!owner || v.owner === owner))
-      .map(v => video(v, me)).filter(v => !s || (v.title + ' ' + v.channel.name).toLowerCase().includes(s));
-  }
-  if (p[0] === 'video') {
-    const v = db.videos.find(x => x.id === p[1] && (x.public || x.owner === me.id));
-    if (!v) fail(404, 'Video nahi mili');
-    if (p[2] === 'view' && v.owner !== me.id && !v.views.includes(me.id)) v.views.push(me.id); // ek banda = ek view
-    if (p[2] === 'like' && v.owner !== me.id) v.likes = v.likes.includes(me.id) ? v.likes.filter(x => x !== me.id) : [...v.likes, me.id];
-    if (p[2] === 'save') me.saved = me.saved.includes(v.id) ? me.saved.filter(x => x !== v.id) : [...me.saved, v.id];
-    if (p[2] === 'comments') {
-      if (!v.allowComments) fail(403, 'Is video par comments band hain');
-      if (m === 'POST') { const t = clean((await body(req)).text, 300); if (t) v.comments.push({ name: me.name, text: t }); save(); }
-      return v.comments;
-    }
-    if (m === 'DELETE') {
-      if (v.owner !== me.id) fail(403, 'Ye aap ki video nahi');
-      db.videos = db.videos.filter(x => x !== v); fs.rm(path.join(UP, v.file), { force: true }, () => {});
-    }
-    save(); return video(v, me);
-  }
-  if (p[0] === 'channels') return db.users.map(u => channel(u, me));
-  if (p[0] === 'channel') {
-    const u = db.users.find(x => x.id === p[1]);
-    if (!u) fail(404, 'Channel nahi mila');
-    if (p[2] === 'subscribe' && m === 'POST' && u !== me) {
-      u.subs = u.subs.includes(me.id) ? u.subs.filter(x => x !== me.id) : [...u.subs, me.id]; save();
-    }
-    return channel(u, me);
-  }
-  if (p[0] === 'messages') {
-    const other = p[1];
-    if (!db.users.some(u => u.id === other)) fail(404, 'User nahi mila');
-    if (m === 'POST') { const t = clean((await body(req)).text, 500); if (t) db.messages.push({ from: me.id, to: other, text: t }); save(); }
-    return db.messages.filter(x => (x.from === me.id && x.to === other) || (x.from === other && x.to === me.id))
-      .map(x => ({ mine: x.from === me.id, text: x.text }));
-  }
-  if (p[0] === 'monetization') {
-    const c = channel(me, me);
-    const have = { subs: c.subscribers, views: c.views, likes: c.likes };
-    return { goals: GOALS, have, eligible: Object.keys(GOALS).every(k => have[k] >= GOALS[k]), earnings: 0 };
-  }
-  fail(404, 'Not found');
-}
-
-const server = http.createServer(async (req, res) => {
-  try {
-    const url = new URL(req.url, 'http://x');
-    if (url.pathname.startsWith('/api/')) {
-      const out = await api(req, url);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify(out));
-    }
-    if (url.pathname.startsWith('/uploads/')) {
-      const name = path.basename(url.pathname);
-      return sendFile(req, res, path.join(UP, name), MIME[path.extname(name)] || 'application/octet-stream');
-    }
-    sendFile(req, res, path.join(__dirname, 'index.html'), 'text/html; charset=utf-8');
-  } catch (e) {
-    if (res.headersSent) return res.destroy();
-    res.writeHead(e.code >= 400 && e.code < 600 ? e.code : 500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: e.code >= 400 ? e.message : 'Server error' }));
-    req.resume();
-  }
-});
-server.requestTimeout = 0; // bari videos ke liye
-server.listen(PORT, () => console.log('Dosti Line chal raha hai: http://localhost:' + PORT));
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- DOSTI LINE - PART 2 : APP (GitHub par index.html mein paste karein) -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dosti Line</title>
@@ -245,76 +43,194 @@ nav .plus{width:48px;height:48px;border-radius:50%;background:var(--gg);color:#0
 .head{margin-top:-30px}.head .dl{width:76px;height:76px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .login{text-align:center;padding-top:30px}.login .dl{width:80px;height:80px;margin:auto;font-size:30px}.login h1{font-size:44px}
+.dl:not(:has(img)){background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f0bd4a' d='M12 22S1 15 1 8c0-7 8-7 11-3 3-4 11-4 11 3 0 7-11 14-11 14z'/%3E%3C/svg%3E") center/76% no-repeat;color:#1c1300}
+.login .dl:not(:has(img)){background-color:transparent}
+
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+nav svg{display:block;margin:auto}nav .plus svg{width:28px;height:28px}
+#app{background:radial-gradient(ellipse at 100% 0,#6a4a08 0,transparent 45%),radial-gradient(ellipse at 0 75%,#3a2804 0,transparent 40%),#0c0b09}
+.stories .dl{border-width:3px;box-shadow:0 0 10px #f0bd4a88}
+.btn{border-radius:12px;box-shadow:0 0 14px #e9b94955}
+input:not([type=checkbox]):not([type=file]),textarea{border-radius:12px}
+.row input[type=checkbox]{appearance:none;width:42px;height:22px;border-radius:20px;background:#555;position:relative;margin:0;padding:0;border:0}
+.row input[type=checkbox]:after{content:'';position:absolute;width:18px;height:18px;top:2px;left:2px;border-radius:50%;background:#fff}
+.row input[type=checkbox]:checked{background:var(--g)}.row input[type=checkbox]:checked:after{left:22px}
+.box{box-shadow:inset 0 0 20px #e9b94912;border-color:#6b5423}
+.drop svg{width:52px;height:52px;color:var(--g)}
+nav{border-radius:18px 18px 0 0;border-top-color:#6b5423}
+.yt{aspect-ratio:16/9;border-radius:14px;background:#000 center/cover;display:grid;place-items:center;overflow:hidden}
+.yt>button{width:64px;height:64px;border-radius:50%;background:var(--gg);color:#000;font-size:24px}
+.yt iframe{width:100%;height:100%;border:0}.short .yt{height:100%;aspect-ratio:auto}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// ===== SIRF YE 2 LINES BADALNI HAIN (Supabase se copy karein) =====
+const SUPABASE_URL = 'YAHAN_PROJECT_URL';
+const SUPABASE_KEY = 'YAHAN_PUBLISHABLE_KEY';
+// ==================================================================
+const READY = SUPABASE_URL.startsWith('https://');
 const $ = s => document.querySelector(s);
+const P={home:'M3 11 12 3l9 8M5 10v10h14V10',play:'M7 4l13 8-13 8z',plus:'M12 5v14M5 12h14',msg:'M4 5h16v11H9l-5 4z',user:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-7 15-7 16 0',crown:'M3 7l5 5 4-7 4 7 5-5-2 12H5z',up:'M7 18a5 5 0 1 1 1-10 6 6 0 0 1 11 3 4 4 0 0 1-1 7M12 20v-9m-4 3 4-4 4 4'};
+const ic=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
 const app = $('#app');
-let token = null; try { token = localStorage.getItem('dl') } catch {}
 let user = null;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const num = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : n;
-const src = f => '/uploads/' + f;
 const logo = c => `<span class="dl">${c.logo ? `<img src="${src(c.logo)}" alt="">` : 'DL'}</span>`;
 
-async function api(path, method = 'GET', body, type) {
-  const h = {}; if (token) h.Authorization = 'Bearer ' + token;
-  if (type) h['Content-Type'] = type; else if (body) { h['Content-Type'] = 'application/json'; body = JSON.stringify(body) }
-  const r = await fetch('/api/' + path, { method, headers: h, body });
-  const d = await r.json();
-  if (!r.ok) { if (r.status === 401 && token) signOut(); throw new Error(d.error) }
-  return d;
+const sb = READY ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+let uid = null;
+const ok = async q => { const r = await q; if (r.error) throw new Error(r.error.message); return r.data };
+const src = f => sb.storage.from('media').getPublicUrl(f).data.publicUrl;
+const EXT = { 'video/mp4':'mp4', 'video/quicktime':'mov', 'video/webm':'webm', 'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp' };
+async function store(file, maxMB) {
+  if (!EXT[file.type]) throw new Error('Ye file type allowed nahi');
+  if (file.size > maxMB * 1048576) throw new Error('File ' + maxMB + 'MB se chhoti honi chahiye');
+  const path = `${uid}/${crypto.randomUUID()}.${EXT[file.type]}`;
+  await ok(sb.storage.from('media').upload(path, file, { contentType: file.type }));
+  return path;
+}
+const channelsById = async () => new Map((await ok(sb.from('channels').select('*'))).map(c => [c.id, c]));
+const shape = (v, ch) => ({ id:v.id, title:v.title, file:v.file, short:v.short, comments:v.comments, download:v.download,
+  likes:v.like_count, views:v.view_count, liked:v.liked, saved:v.saved, channel:ch.get(v.owner) });
+const oneChannel = async id => ok(sb.from('channels').select('*').eq('id', id).single());
+const oneVideo = async id => shape(await ok(sb.from('feed').select('*').eq('id', id).single()), await channelsById());
+async function toggle(table, col, val, on) {
+  if (on) await ok(sb.from(table).delete().eq(col, val).eq('user_id', uid));
+  else await ok(sb.from(table).insert({ [col]: val }));
+}
+
+// UI ki har request yahan se Supabase tak jati hai
+async function api(path, method = 'GET', body) {
+  const [route, query] = path.split('?'), p = route.split('/'), q = new URLSearchParams(query);
+  if (p[0] === 'signup' || p[0] === 'login') {
+    const cred = { email: body.login.trim(), password: body.password };
+    const r = p[0] === 'signup'
+      ? await ok(sb.auth.signUp({ ...cred, options: { data: { name: body.name } } }))
+      : await ok(sb.auth.signInWithPassword(cred));
+    if (!r.session) throw new Error('Supabase mein "Confirm email" band karein, phir Login karein');
+    uid = r.session.user.id;
+    return { user: await oneChannel(uid) };
+  }
+  if (p[0] === 'logout') return ok(sb.auth.signOut());
+  if (p[0] === 'me') return oneChannel(uid);
+  if (p[0] === 'stats') { await ok(sb.rpc('ping')); return ok(sb.from('stats').select('*').single()) }
+  if (p[0] === 'profile') {
+    const change = { bio: body.bio.slice(0, 150) };
+    if (body.name.trim()) change.name = body.name.trim().slice(0, 40);
+    await ok(sb.from('profiles').update(change).eq('id', uid)); return oneChannel(uid);
+  }
+  if (p[0] === 'logo' || p[0] === 'banner') {
+    const old = (await oneChannel(uid))[p[0]], file = await store(body, 5);
+    await ok(sb.from('profiles').update({ [p[0]]: file }).eq('id', uid));
+    if (old) await sb.storage.from('media').remove([old]);
+    return oneChannel(uid);
+  }
+  if (p[0] === 'videos' && method === 'PUT') {
+    const file = q.get('yt') ? 'yt:' + q.get('yt') : await store(body, 50);
+    return ok(sb.from('videos').insert({ file, title: q.get('title').trim() || 'Meri video', descr: q.get('desc'), category: q.get('category'),
+      short: q.get('short') === '1', comments: q.get('comments') === '1', download: q.get('download') === '1' }));
+  }
+  if (p[0] === 'videos') {
+    let r = sb.from('feed').select('*').order('created', { ascending: false }).limit(200);
+    if (q.get('owner')) r = r.eq('owner', q.get('owner'));
+    const ch = await channelsById(), s = (q.get('q') || '').trim().toLowerCase();
+    return (await ok(r)).map(v => shape(v, ch)).filter(v => !s || (v.title + ' ' + v.channel.name).toLowerCase().includes(s));
+  }
+  if (p[0] === 'video') {
+    const id = p[1];
+    if (p[2] === 'view') { await sb.from('views').insert({ video_id: id }); return } // dobara view ya apni video: database khud rok deta hai
+    if (p[2] === 'like' || p[2] === 'save') {
+      const v = await oneVideo(id);
+      if (p[2] === 'save') await toggle('saves', 'video_id', id, v.saved);
+      else if (v.channel.id !== uid) await toggle('likes', 'video_id', id, v.liked);
+      return oneVideo(id);
+    }
+    if (p[2] === 'comments') {
+      if (method === 'POST') return ok(sb.from('comments').insert({ video_id: id, body: body.text.trim().slice(0, 300) }));
+      const list = await ok(sb.from('comments').select('*').eq('video_id', id).order('id')), ch = await channelsById();
+      return list.map(c => ({ name: ch.get(c.user_id).name, text: c.body }));
+    }
+    const v = await oneVideo(id);
+    await ok(sb.from('videos').delete().eq('id', id));
+    if (!isYt(v.file)) await sb.storage.from('media').remove([v.file]);
+    return {};
+  }
+  if (p[0] === 'channels') return [...(await channelsById()).values()];
+  if (p[0] === 'channel') {
+    if (p[2] === 'subscribe' && p[1] !== uid) await toggle('subs', 'channel_id', p[1], (await oneChannel(p[1])).subscribed);
+    return oneChannel(p[1]);
+  }
+  if (p[0] === 'messages') {
+    const o = p[1];
+    if (method === 'POST') await ok(sb.from('messages').insert({ receiver: o, body: body.text.trim().slice(0, 500) }));
+    const list = await ok(sb.from('messages').select('*').or(`and(sender.eq.${uid},receiver.eq.${o}),and(sender.eq.${o},receiver.eq.${uid})`).order('id'));
+    return list.map(m => ({ mine: m.sender === uid, text: m.body }));
+  }
+  if (p[0] === 'monetization') {
+    const c = await oneChannel(uid), goals = { subs:1000, views:10000, likes:500 }, have = { subs:c.subscribers, views:c.views, likes:c.likes };
+    return { goals, have, eligible: Object.keys(goals).every(k => have[k] >= goals[k]), earnings: 0 };
+  }
 }
 window.addEventListener('unhandledrejection', e => alert(e.reason.message));
-function signOut() { token = null; try { localStorage.removeItem('dl') } catch {} login() }
-
+async function signOut() { user = null; login() }
 function login(signup) {
   app.innerHTML = `<div class="login"><span class="dl">DL</span><h1>Dosti Line</h1><b style="color:var(--g)">VIDEO APP</b>
   <p>Dosti, Videos aur Live — sab ek jagah</p><form>
   ${signup ? '<input id="nm" placeholder="📺 Channel ka naam" required>' : ''}
-  <input id="lg" placeholder="📞 Phone Number / Email" required>
+  <input id="lg" type="email" placeholder="📧 Email" required>
   <input id="pw" type="password" placeholder="🔒 Password (6+)" minlength="6" required>
   <button class="btn">${signup ? 'Sign Up' : 'Login →'}</button></form>
-  <p style="margin:18px">— or continue with —</p>
-  <div style="display:flex;gap:10px"><button class="btn out" data-soon>G Google</button><button class="btn out" data-soon>Apple</button></div>
   <p style="margin-top:40px">${signup ? 'Account hai?' : "Don't have an account?"} <button id="sw" style="color:var(--g)">${signup ? 'Login' : 'Sign Up'}</button></p>
   <small>By continuing you agree to our Terms & Privacy Policy</small></div>`;
   $('#sw').onclick = () => login(!signup);
-  app.querySelectorAll('[data-soon]').forEach(b => b.onclick = () => alert('Google/Apple login ke liye un ki API keys lagani hongi. Abhi Phone/Email se login karein.'));
   $('form').onsubmit = async e => {
     e.preventDefault();
     const d = await api(signup ? 'signup' : 'login', 'POST', { login: $('#lg').value, password: $('#pw').value, name: $('#nm')?.value });
-    token = d.token; user = d.user; try { localStorage.setItem('dl', token) } catch {}
+    user = d.user;
     home();
   };
 }
 
 function page(tab, html) {
-  const items = [['home','⌂','Home'],['shorts','▶','Shorts'],['upload','+',''],['messages','💬','Messages'],['profile','👤','Profile']];
-  app.innerHTML = html + `<nav>${items.map(([k,i,l]) => `<button data-nav="${k}" class="${k==='upload'?'plus':k===tab?'on':''}">${k==='upload'?i:`<i>${i}</i>${l}`}</button>`).join('')}</nav>`;
+  const items = [['home','home','Home'],['shorts','play','Shorts'],['upload','plus',''],['messages','msg','Messages'],['profile','user','Profile']];
+  app.innerHTML = html + `<nav>${items.map(([k,i,l]) => `<button data-nav="${k}" class="${k==='upload'?'plus':k===tab?'on':''}">${ic(i)}${l}</button>`).join('')}</nav>`;
   app.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => ({ home, shorts, upload, messages, profile: () => channelPage(user.id) })[b.dataset.nav]());
 }
-const header = t => `<div class="top"><span class="dl">DL</span><span class="brand">${t}</span><button id="money" title="Monetization">👑</button></div>`;
+const header = t => `<div class="top"><span class="dl">DL</span><span class="brand">${t}</span><button id="money" title="Monetization" style="color:var(--g)">${ic('crown')}</button></div>`;
 const bindMoney = () => { if ($('#money')) $('#money').onclick = monetization };
 
-const card = v => `<div class="card" data-v="${v.id}"><video src="${src(v.file)}#t=0.1" controls playsinline preload="metadata"></video>
+const isYt = f => f.startsWith('yt:');
+const ytId = u => (u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/))([A-Za-z0-9_-]{11})/) || [])[1];
+const ytBox = f => `<div class="yt" data-yt="${f.slice(3)}" style="background-image:url(https://i.ytimg.com/vi/${f.slice(3)}/hqdefault.jpg)"><button aria-label="Play">▶</button></div>`;
+const card = v => `<div class="card" data-v="${v.id}">${isYt(v.file) ? ytBox(v.file) : `<video src="${src(v.file)}#t=0.1" controls playsinline preload="metadata"></video>`}
   <div class="meta"><button data-ch="${v.channel.id}">${logo(v.channel)}</button><div><b>${esc(v.title)}</b>
-  <small>${esc(v.channel.name)} • <span class="vc">${num(v.views)}</span> views</small></div></div>${actions(v)}</div>`;
+  <small><button data-ch="${v.channel.id}" style="color:var(--g)">${esc(v.channel.name)}</button> • <span class="vc">${num(v.views)}</span> views</small></div></div>${actions(v)}</div>`;
 const actions = v => `<div class="acts"><button data-a="like">${v.liked?'❤️':'🤍'} ${num(v.likes)}</button>
   ${v.comments ? '<button data-a="comment">💬 Comment</button>' : ''}<button data-a="share">↪ Share</button>
   <button data-a="save">${v.saved?'🔖 Saved':'📑 Save'}</button>
-  ${v.download ? `<a style="color:inherit" href="${src(v.file)}" download>⬇</a>` : ''}
+  ${v.download ? `<a style="color:inherit" href="${src(v.file)}?download">⬇</a>` : ''}
   ${v.channel.id === user.id ? '<button data-a="del">🗑</button>' : ''}</div>`;
 
 function bindVideos() {
   app.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => channelPage(b.dataset.ch));
+  app.querySelectorAll('[data-sub]').forEach(b => b.onclick = async () => {
+    const c = await api(`channel/${b.dataset.sub}/subscribe`, 'POST');
+    app.querySelectorAll(`[data-sub="${c.id}"]`).forEach(x => x.textContent = c.subscribed ? 'Subscribed ✓' : 'Subscribe');
+  });
   app.querySelectorAll('[data-v]').forEach(el => {
     const vid = el.dataset.v, player = el.querySelector('video');
     // view tab gina jata hai jab video waqai dekhi jaye
     let watched = 0, last = null, sent = false;
-    player.ontimeupdate = () => {
+    const box = el.querySelector('.yt');
+    if (box) box.querySelector('button').onclick = () => {
+      box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      setTimeout(() => { if (box.isConnected) api(`video/${vid}/view`, 'POST') }, 30000);
+    };
+    if (player) player.ontimeupdate = () => {
       const t = player.currentTime;
       if (last !== null && t > last && t - last < 1) watched += t - last;
       last = t;
@@ -330,7 +246,7 @@ function bindVideos() {
         const t = prompt((list.slice(-8).map(c => c.name + ': ' + c.text).join('\n') || 'Abhi koi comment nahi') + '\n\nApna comment likhein:');
         if (t) await api(`video/${vid}/comments`, 'POST', { text: t });
       } else if (a === 'share') {
-        const url = location.origin + src(player.getAttribute('src').split('/').pop().split('#')[0]);
+        const url = box ? 'https://youtu.be/' + box.dataset.yt : player.getAttribute('src').split('#')[0];
         if (navigator.share) navigator.share({ url }).catch(() => {}); else prompt('Link copy karein', url);
       } else if (confirm('Video delete karein?')) { await api('video/' + vid, 'DELETE'); el.remove() }
     });
@@ -338,21 +254,25 @@ function bindVideos() {
 }
 
 async function home(q = '') {
-  const [vids, chans] = await Promise.all([api('videos?q=' + encodeURIComponent(q)), api('channels')]);
-  page('home', header('Dosti Line') + `<input id="q" placeholder="🔍 Search friends, videos..." value="${esc(q)}">
+  const [vids, chans, st] = await Promise.all([api('videos?q=' + encodeURIComponent(q)), api('channels'), api('stats')]);
+  const found = q ? chans.filter(c => c.name.toLowerCase().includes(q.trim().toLowerCase())) : [];
+  page('home', header('Dosti Line') + `<input id="q" placeholder="🔍 Channel ya video search karein..." value="${esc(q)}">
+    <div class="row"><small>🟢 <span id="on">${st.online}</span> abhi online • 👥 <span id="all">${st.total}</span> total users</small><button id="invite" style="color:var(--g)">🔗 Link bhejein</button></div>
+    ${q ? `<b>Channels</b>${found.map(c => `<button class="box row" style="width:100%;justify-content:flex-start;gap:10px" data-ch="${c.id}">${logo(c)}<span>${esc(c.name)}<br><small>${num(c.subscribers)} subscribers</small></span></button>`).join('') || '<p class="box">Is naam ka koi channel nahi.</p>'}<b>Videos</b>` : ''}
     <div class="stories">${chans.map(c => `<button data-ch="${c.id}">${logo(c)}${esc(c.id === user.id ? 'My Channel' : c.name.split(' ')[0])}</button>`).join('')}</div>
-    ${vids.map(card).join('') || '<p class="box">Abhi koi video nahi. + daba kar pehli video upload karein.</p>'}`);
+    ${vids.map(card).join('') || `<p class="box">${q ? 'Koi video nahi mili.' : 'Abhi koi video nahi. + daba kar pehli video upload karein.'}</p>`}`);
   $('#q').onchange = e => home(e.target.value);
+  $('#invite').onclick = () => navigator.share ? navigator.share({ url: location.href.split('#')[0] }).catch(() => {}) : prompt('Ye link copy karke bhejein', location.href.split('#')[0]);
   bindMoney(); bindVideos();
 }
 
 async function shorts() {
   const vids = (await api('videos')).filter(v => v.short);
   page('shorts', header('Shorts') + `<div class="shorts">${vids.map(v => `<div class="short" data-v="${v.id}">
-    <video src="${src(v.file)}#t=0.1" playsinline loop preload="metadata"></video>
+    ${isYt(v.file) ? ytBox(v.file) : `<video src="${src(v.file)}#t=0.1" playsinline loop preload="metadata"></video>`}
     <div class="side"><button data-a="like">${v.liked?'❤️':'🤍'} ${num(v.likes)}</button>${v.comments?'<button data-a="comment">💬</button>':''}
     <button data-a="share">↪</button><button data-a="save">${v.saved?'🔖':'📑'}</button></div>
-    <div class="cap"><button data-ch="${v.channel.id}"><b>@${esc(v.channel.name)}</b></button><br>${esc(v.title)}</div></div>`).join('') || '<p class="box">Abhi koi short nahi.</p>'}</div>`);
+    <div class="cap"><button data-ch="${v.channel.id}"><b>@${esc(v.channel.name)}</b></button> ${v.channel.id === user.id ? '' : `<button data-sub="${v.channel.id}" style="background:var(--gg);color:#1a1200;border-radius:16px;padding:4px 12px;font-weight:700;text-shadow:none">${v.channel.subscribed ? 'Subscribed ✓' : 'Subscribe'}</button>`}<br>${esc(v.title)}</div></div>`).join('') || '<p class="box">Abhi koi short nahi.</p>'}</div>`);
   bindMoney(); bindVideos();
   const seen = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .6 });
   app.querySelectorAll('.short video').forEach(v => { seen.observe(v); v.onclick = () => v.paused ? v.play() : v.pause() });
@@ -362,20 +282,24 @@ function upload() {
   let cat = 'All';
   const sw = (k, label, on) => `<label class="row">${label}<input type="checkbox" id="${k}" ${on?'checked':''}></label>`;
   page('upload', `<div class="top"><button data-back>‹</button><b style="font-size:18px">Upload Video</b></div>
-    <label class="drop">☁️<br><span id="fn">Tap to upload video</span><br><small>MP4, MOV up to 2GB</small><input type="file" id="f" accept="video/mp4,video/quicktime,video/webm" hidden></label>
+    <label class="drop">${ic('up')}<br><span id="fn">Tap to upload video</span><br><small>MP4, MOV (50MB tak)</small><input type="file" id="f" accept="video/mp4,video/quicktime,video/webm" hidden></label>
+    <p style="margin:8px 0 0;color:var(--g)">Lambi video? YouTube par daal kar uska link yahan paste karein:</p><input id="yt" placeholder="https://youtu.be/...">
     <input id="t" placeholder="Enter video title..." maxlength="100"><textarea id="d" placeholder="Describe your video..."></textarea>
     <div class="chips">${['All','Music','Vlog','Comedy','Live'].map(c => `<button class="${c==='All'?'on':''}">${c}</button>`).join('')}</div>
-    ${sw('public','🔑 Public',1)}${sw('comments','💬 Allow comments',1)}${sw('download','🔔 Allow download')}${sw('short','▶ Shorts mein dikhayein')}
+    ${sw('comments','💬 Allow comments',1)}${sw('download','🔔 Allow download')}${sw('short','▶ Shorts mein dikhayein')}
     <button class="btn" id="go">⬆ Upload Now</button>`);
   $('[data-back]').onclick = () => home();
   $('#f').onchange = e => $('#fn').textContent = e.target.files[0]?.name || 'Tap to upload video';
   app.querySelectorAll('.chips button').forEach(b => b.onclick = () => { app.querySelector('.chips .on').classList.remove('on'); b.classList.add('on'); cat = b.textContent });
   $('#go').onclick = async () => {
-    const f = $('#f').files[0]; if (!f) return alert('Pehle video chunein');
+    const link = $('#yt').value.trim(), yt = ytId(link), f = $('#f').files[0];
+    if (link && !yt) return alert('YouTube ka sahi link paste karein');
+    if (!yt && !f) return alert('Pehle video chunein ya YouTube link dein');
     const q = new URLSearchParams({ title: $('#t').value, desc: $('#d').value, category: cat });
-    for (const k of ['public','comments','download','short']) q.set(k, $('#'+k).checked ? 1 : 0);
+    for (const k of ['comments','download','short']) q.set(k, $('#'+k).checked ? 1 : 0);
+    if (yt) { q.set('yt', yt); q.set('download', 0) }
     const btn = $('#go'); btn.disabled = true; btn.textContent = 'Upload ho rahi hai...';
-    try { await api('videos?' + q, 'PUT', f, f.type); home() }
+    try { await api('videos?' + q, 'PUT', yt ? null : f); home() }
     finally { btn.disabled = false; btn.textContent = '⬆ Upload Now' }
   };
 }
@@ -438,7 +362,12 @@ async function chat(c) {
   $('form').onsubmit = async e => { e.preventDefault(); await api('messages/' + c.id, 'POST', { text: $('#tx').value }); chat(c) };
 }
 
-(async () => { if (!token) return login(); user = await api('me'); home() })();
+(async () => {
+  if (!READY) { app.innerHTML = '<p class="box">App lag gayi hai. Ab index.html mein SUPABASE_URL aur SUPABASE_KEY wali 2 lines bharein.</p>'; return }
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return login();
+  uid = data.session.user.id; user = await api('me'); home();
+})();
 </script>
 </body>
 </html>
