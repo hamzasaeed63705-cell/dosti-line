@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- DOSTI LINE - PART 2 : APP (GitHub par index.html mein paste karein) -->
+<!-- DOSTI LINE - APP -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dosti Line</title>
@@ -9,18 +9,18 @@
 :root{--g:#e9b949;--gg:linear-gradient(180deg,#ffd97a,#c8922a);--card:#1a1712;--line:#3a3122}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#000;color:#fff;font:14px system-ui,sans-serif}
-#app{max-width:430px;margin:auto;min-height:100vh;background:radial-gradient(circle at 80% 0,#2a1f08,#0b0a08 45%);padding:14px 14px 90px}
+#app{max-width:430px;margin:auto;min-height:100vh;padding:14px 14px 90px;background:radial-gradient(ellipse at 100% 0,#6a4a08 0,transparent 45%),radial-gradient(ellipse at 0 75%,#3a2804 0,transparent 40%),#0c0b09}
 h1,h2,.brand{font-family:'Times New Roman',serif;font-style:italic;color:#ffdc82}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.top .brand{font-size:24px;flex:1}
 .dl{width:44px;height:44px;border-radius:50%;background:#000;border:2px solid var(--g);display:grid;place-items:center;flex:none;overflow:hidden;color:var(--g);font-weight:800;font-size:18px}
 .dl img{width:100%;height:100%;object-fit:cover}
-input,textarea{width:100%;background:var(--card);border:1px solid var(--line);color:#fff;border-radius:10px;padding:12px;margin:6px 0;font:inherit}
+input,textarea{width:100%;background:var(--card);border:1px solid var(--line);color:#fff;border-radius:12px;padding:12px;margin:6px 0;font:inherit}
 button{font:inherit;color:#fff;background:none;border:0;cursor:pointer}
-.btn{width:100%;padding:12px;border-radius:10px;background:var(--gg);color:#1a1200;font-weight:700;margin-top:8px}
+.btn{width:100%;padding:12px;border-radius:12px;background:var(--gg);color:#1a1200;font-weight:700;margin-top:8px;box-shadow:0 0 14px #e9b94955}
 .out{background:none;border:1px solid var(--g);color:var(--g)}
 .chips,.stories,.stats,.tabs{display:flex;gap:10px;overflow-x:auto;margin:10px 0}
 .chips button{padding:7px 14px;border-radius:20px;background:var(--card)}.chips .on{background:var(--gg);color:#000}
-.stories button{width:62px;flex:none;font-size:11px}.stories .dl{width:58px;height:58px;margin:0 auto 4px}
+.stories button{width:62px;flex:none;font-size:11px}.stories .dl{width:58px;height:58px;margin:0 auto 4px;border-width:3px;box-shadow:0 0 10px #f0bd4a88}
 .stats,.tabs{justify-content:space-around;text-align:center}.tabs .on{color:var(--g);border-bottom:2px solid var(--g)}
 video{width:100%;border-radius:14px;background:#000;display:block;aspect-ratio:16/9}
 .card{margin-bottom:18px}.meta{display:flex;gap:10px;margin-top:8px}.meta b{display:block}
@@ -32,32 +32,24 @@ small{color:#aaa}
 .short .side{position:absolute;right:8px;bottom:70px;display:grid;gap:14px}
 .short .side button{width:50px;height:50px;border-radius:50%;background:#000a;border:1px solid var(--g);color:var(--g);font-size:12px}
 .short .cap{position:absolute;left:12px;bottom:56px;right:70px;text-shadow:0 1px 4px #000}
-nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:auto;background:#0d0b08;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;padding:8px 0 12px}
-nav button{font-size:11px;color:#bbb;width:64px}nav i{display:block;font-style:normal;font-size:20px}nav .on{color:var(--g)}
-nav .plus{width:48px;height:48px;border-radius:50%;background:var(--gg);color:#000;font-size:28px}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:auto;background:#0d0b08;border-top:1px solid #6b5423;border-radius:18px 18px 0 0;display:flex;justify-content:space-around;align-items:center;padding:8px 0 12px}
+nav button{font-size:11px;color:#bbb;width:64px}nav .on{color:var(--g)}
+nav .plus{width:48px;height:48px;border-radius:50%;background:var(--gg);color:#000}
 .drop{display:block;border:2px dashed var(--g);border-radius:12px;text-align:center;padding:28px;color:#ddd}
-.row{display:flex;align-items:center;justify-content:space-between;padding:8px 0}.row input{width:22px;height:22px;accent-color:var(--g)}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
-.bar{height:6px;background:#333;border-radius:4px;margin-top:8px}.bar div{height:100%;background:var(--gg);border-radius:4px}
-.banner{height:130px;margin:-14px -14px 0;background:linear-gradient(#3a2605,#c8922a 70%,#1a1000) center/cover}
-.head{margin-top:-30px}.head .dl{width:76px;height:76px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.login{text-align:center;padding-top:30px}.login .dl{width:80px;height:80px;margin:auto;font-size:30px}.login h1{font-size:44px}
-.dl:not(:has(img)){background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f0bd4a' d='M12 22S1 15 1 8c0-7 8-7 11-3 3-4 11-4 11 3 0 7-11 14-11 14z'/%3E%3C/svg%3E") center/76% no-repeat;color:#1c1300}
-.login .dl:not(:has(img)){background-color:transparent}
-
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-nav svg{display:block;margin:auto}nav .plus svg{width:28px;height:28px}
-#app{background:radial-gradient(ellipse at 100% 0,#6a4a08 0,transparent 45%),radial-gradient(ellipse at 0 75%,#3a2804 0,transparent 40%),#0c0b09}
-.stories .dl{border-width:3px;box-shadow:0 0 10px #f0bd4a88}
-.btn{border-radius:12px;box-shadow:0 0 14px #e9b94955}
-input:not([type=checkbox]):not([type=file]),textarea{border-radius:12px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
 .row input[type=checkbox]{appearance:none;width:42px;height:22px;border-radius:20px;background:#555;position:relative;margin:0;padding:0;border:0}
 .row input[type=checkbox]:after{content:'';position:absolute;width:18px;height:18px;top:2px;left:2px;border-radius:50%;background:#fff}
 .row input[type=checkbox]:checked{background:var(--g)}.row input[type=checkbox]:checked:after{left:22px}
-.box{box-shadow:inset 0 0 20px #e9b94912;border-color:#6b5423}
+.box{background:var(--card);border:1px solid #6b5423;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:inset 0 0 20px #e9b94912}
+.bar{height:6px;background:#333;border-radius:4px;margin-top:8px}.bar div{height:100%;background:var(--gg);border-radius:4px}
+.banner{height:130px;margin:-14px -14px 0;background:linear-gradient(#3a2605,#c8922a 70%,#1a1000) center/cover}
+.head{margin-top:-30px}.head .dl{width:76px;height:76px}
+.login{text-align:center;padding-top:30px}.login .dl{width:80px;height:80px;margin:auto;font-size:30px}.login h1{font-size:44px}
+.dl:not(:has(img)){background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f0bd4a' d='M12 22S1 15 1 8c0-7 8-7 11-3 3-4 11-4 11 3 0 7-11 14-11 14z'/%3E%3C/svg%3E") center/76% no-repeat;color:#1c1300}
+.login .dl:not(:has(img)){background-color:transparent}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+nav svg{display:block;margin:auto}nav .plus svg{width:28px;height:28px}
 .drop svg{width:52px;height:52px;color:var(--g)}
-nav{border-radius:18px 18px 0 0;border-top-color:#6b5423}
 .yt{aspect-ratio:16/9;border-radius:14px;background:#000 center/cover;display:grid;place-items:center;overflow:hidden}
 .yt>button{width:64px;height:64px;border-radius:50%;background:var(--gg);color:#000;font-size:24px}
 .yt iframe{width:100%;height:100%;border:0}.short .yt{height:100%;aspect-ratio:auto}
@@ -67,10 +59,8 @@ nav{border-radius:18px 18px 0 0;border-top-color:#6b5423}
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// ===== SIRF YE 2 LINES BADALNI HAIN (Supabase se copy karein) =====
-const SUPABASE_URL = 'YAHAN_PROJECT_URL';
-const SUPABASE_KEY = 'YAHAN_PUBLISHABLE_KEY';
-// ==================================================================
+const SUPABASE_URL = 'https://voxyobglhlqoalpqaqsy.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_jtf4n9dawrTkUxj-6zVhKQ_Ey-vHO69';
 const READY = SUPABASE_URL.startsWith('https://');
 const $ = s => document.querySelector(s);
 const P={home:'M3 11 12 3l9 8M5 10v10h14V10',play:'M7 4l13 8-13 8z',plus:'M12 5v14M5 12h14',msg:'M4 5h16v11H9l-5 4z',user:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-7 15-7 16 0',crown:'M3 7l5 5 4-7 4 7 5-5-2 12H5z',up:'M7 18a5 5 0 1 1 1-10 6 6 0 0 1 11 3 4 4 0 0 1-1 7M12 20v-9m-4 3 4-4 4 4'};
@@ -103,7 +93,6 @@ async function toggle(table, col, val, on) {
   else await ok(sb.from(table).insert({ [col]: val }));
 }
 
-// UI ki har request yahan se Supabase tak jati hai
 async function api(path, method = 'GET', body) {
   const [route, query] = path.split('?'), p = route.split('/'), q = new URLSearchParams(query);
   if (p[0] === 'signup' || p[0] === 'login') {
@@ -142,7 +131,7 @@ async function api(path, method = 'GET', body) {
   }
   if (p[0] === 'video') {
     const id = p[1];
-    if (p[2] === 'view') { await sb.from('views').insert({ video_id: id }); return } // dobara view ya apni video: database khud rok deta hai
+    if (p[2] === 'view') { await sb.from('views').insert({ video_id: id }); return }
     if (p[2] === 'like' || p[2] === 'save') {
       const v = await oneVideo(id);
       if (p[2] === 'save') await toggle('saves', 'video_id', id, v.saved);
@@ -223,7 +212,6 @@ function bindVideos() {
   });
   app.querySelectorAll('[data-v]').forEach(el => {
     const vid = el.dataset.v, player = el.querySelector('video');
-    // view tab gina jata hai jab video waqai dekhi jaye
     let watched = 0, last = null, sent = false;
     const box = el.querySelector('.yt');
     if (box) box.querySelector('button').onclick = () => {
@@ -363,7 +351,6 @@ async function chat(c) {
 }
 
 (async () => {
-  if (!READY) { app.innerHTML = '<p class="box">App lag gayi hai. Ab index.html mein SUPABASE_URL aur SUPABASE_KEY wali 2 lines bharein.</p>'; return }
   const { data } = await sb.auth.getSession();
   if (!data.session) return login();
   uid = data.session.user.id; user = await api('me'); home();
