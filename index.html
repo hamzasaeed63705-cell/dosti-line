@@ -1,7 +1,7 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- DOSTI LINE - APP -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dosti Line</title>
@@ -11,7 +11,8 @@
 body{background:#000;color:#fff;font:14px system-ui,sans-serif}
 #app{max-width:430px;margin:auto;min-height:100vh;padding:14px 14px 90px;background:radial-gradient(ellipse at 100% 0,#6a4a08 0,transparent 45%),radial-gradient(ellipse at 0 75%,#3a2804 0,transparent 40%),#0c0b09}
 h1,h2,.brand{font-family:'Times New Roman',serif;font-style:italic;color:#ffdc82}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.top .brand{font-size:24px;flex:1}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top .brand{font-size:24px;flex:1}
 .dl{width:44px;height:44px;border-radius:50%;background:#000;border:2px solid var(--g);display:grid;place-items:center;flex:none;overflow:hidden;color:var(--g);font-weight:800;font-size:18px}
 .dl img{width:100%;height:100%;object-fit:cover}
 input,textarea{width:100%;background:var(--card);border:1px solid var(--line);color:#fff;border-radius:12px;padding:12px;margin:6px 0;font:inherit}
@@ -19,13 +20,18 @@ button{font:inherit;color:#fff;background:none;border:0;cursor:pointer}
 .btn{width:100%;padding:12px;border-radius:12px;background:var(--gg);color:#1a1200;font-weight:700;margin-top:8px;box-shadow:0 0 14px #e9b94955}
 .out{background:none;border:1px solid var(--g);color:var(--g)}
 .chips,.stories,.stats,.tabs{display:flex;gap:10px;overflow-x:auto;margin:10px 0}
-.chips button{padding:7px 14px;border-radius:20px;background:var(--card)}.chips .on{background:var(--gg);color:#000}
-.stories button{width:62px;flex:none;font-size:11px}.stories .dl{width:58px;height:58px;margin:0 auto 4px;border-width:3px;box-shadow:0 0 10px #f0bd4a88}
-.stats,.tabs{justify-content:space-around;text-align:center}.tabs .on{color:var(--g);border-bottom:2px solid var(--g)}
+.chips button{padding:7px 14px;border-radius:20px;background:var(--card)}
+.chips .on{background:var(--gg);color:#000}
+.stories button{width:62px;flex:none;font-size:11px}
+.stories .dl{width:58px;height:58px;margin:0 auto 4px;border-width:3px;box-shadow:0 0 10px #f0bd4a88}
+.stats,.tabs{justify-content:space-around;text-align:center}
+.tabs .on{color:var(--g);border-bottom:2px solid var(--g)}
 video{width:100%;border-radius:14px;background:#000;display:block;aspect-ratio:16/9}
-.card{margin-bottom:18px}.meta{display:flex;gap:10px;margin-top:8px}.meta b{display:block}
+.card{margin-bottom:18px}
+.meta{display:flex;gap:10px;margin-top:8px}
+.meta b{display:block}
 small{color:#aaa}
-.acts{display:flex;gap:16px;margin-top:8px;color:var(--g)}
+.acts{display:flex;gap:16px;margin-top:8px;color:var(--g);overflow-x:auto}
 .shorts{height:calc(100vh - 170px);overflow-y:auto;scroll-snap-type:y mandatory}
 .short{height:100%;position:relative;scroll-snap-align:start}
 .short video{height:100%;aspect-ratio:auto;object-fit:cover}
@@ -33,327 +39,1022 @@ small{color:#aaa}
 .short .side button{width:50px;height:50px;border-radius:50%;background:#000a;border:1px solid var(--g);color:var(--g);font-size:12px}
 .short .cap{position:absolute;left:12px;bottom:56px;right:70px;text-shadow:0 1px 4px #000}
 nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:auto;background:#0d0b08;border-top:1px solid #6b5423;border-radius:18px 18px 0 0;display:flex;justify-content:space-around;align-items:center;padding:8px 0 12px}
-nav button{font-size:11px;color:#bbb;width:64px}nav .on{color:var(--g)}
+nav button{font-size:11px;color:#bbb;width:64px}
+nav .on{color:var(--g)}
 nav .plus{width:48px;height:48px;border-radius:50%;background:var(--gg);color:#000}
 .drop{display:block;border:2px dashed var(--g);border-radius:12px;text-align:center;padding:28px;color:#ddd}
 .row{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
 .row input[type=checkbox]{appearance:none;width:42px;height:22px;border-radius:20px;background:#555;position:relative;margin:0;padding:0;border:0}
 .row input[type=checkbox]:after{content:'';position:absolute;width:18px;height:18px;top:2px;left:2px;border-radius:50%;background:#fff}
-.row input[type=checkbox]:checked{background:var(--g)}.row input[type=checkbox]:checked:after{left:22px}
+.row input[type=checkbox]:checked{background:var(--g)}
+.row input[type=checkbox]:checked:after{left:22px}
 .box{background:var(--card);border:1px solid #6b5423;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:inset 0 0 20px #e9b94912}
-.bar{height:6px;background:#333;border-radius:4px;margin-top:8px}.bar div{height:100%;background:var(--gg);border-radius:4px}
+.bar{height:6px;background:#333;border-radius:4px;margin-top:8px}
+.bar div{height:100%;background:var(--gg);border-radius:4px}
 .banner{height:130px;margin:-14px -14px 0;background:linear-gradient(#3a2605,#c8922a 70%,#1a1000) center/cover}
-.head{margin-top:-30px}.head .dl{width:76px;height:76px}
-.login{text-align:center;padding-top:30px}.login .dl{width:80px;height:80px;margin:auto;font-size:30px}.login h1{font-size:44px}
+.head{margin-top:-30px}
+.head .dl{width:76px;height:76px}
+.login{text-align:center;padding-top:30px}
+.login .dl{width:80px;height:80px;margin:auto;font-size:30px}
+.login h1{font-size:44px}
 .dl:not(:has(img)){background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f0bd4a' d='M12 22S1 15 1 8c0-7 8-7 11-3 3-4 11-4 11 3 0 7-11 14-11 14z'/%3E%3C/svg%3E") center/76% no-repeat;color:#1c1300}
 .login .dl:not(:has(img)){background-color:transparent}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-nav svg{display:block;margin:auto}nav .plus svg{width:28px;height:28px}
+nav svg{display:block;margin:auto}
+nav .plus svg{width:28px;height:28px}
 .drop svg{width:52px;height:52px;color:var(--g)}
 .yt{aspect-ratio:16/9;border-radius:14px;background:#000 center/cover;display:grid;place-items:center;overflow:hidden}
 .yt>button{width:64px;height:64px;border-radius:50%;background:var(--gg);color:#000;font-size:24px}
-.yt iframe{width:100%;height:100%;border:0}.short .yt{height:100%;aspect-ratio:auto}
+.yt iframe{width:100%;height:100%;border:0}
+.short .yt{height:100%;aspect-ratio:auto}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+'use strict';
+
 const SUPABASE_URL = 'https://voxyobglhlqoalpqaqsy.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_jtf4n9dawrTkUxj-6zVhKQ_Ey-vHO69';
-const READY = SUPABASE_URL.startsWith('https://');
-const $ = s => document.querySelector(s);
-const P={home:'M3 11 12 3l9 8M5 10v10h14V10',play:'M7 4l13 8-13 8z',plus:'M12 5v14M5 12h14',msg:'M4 5h16v11H9l-5 4z',user:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-7 15-7 16 0',crown:'M3 7l5 5 4-7 4 7 5-5-2 12H5z',up:'M7 18a5 5 0 1 1 1-10 6 6 0 0 1 11 3 4 4 0 0 1-1 7M12 20v-9m-4 3 4-4 4 4'};
-const ic=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
-const app = $('#app');
-let user = null;
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const num = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : n;
-const logo = c => `<span class="dl">${c.logo ? `<img src="${src(c.logo)}" alt="">` : 'DL'}</span>`;
 
+const app = document.querySelector('#app');
+const $ = s => document.querySelector(s);
+const READY = SUPABASE_URL.startsWith('https://') && !!SUPABASE_KEY;
 const sb = READY ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+let user = null;
 let uid = null;
-const ok = async q => { const r = await q; if (r.error) throw new Error(r.error.message); return r.data };
-const src = f => sb.storage.from('media').getPublicUrl(f).data.publicUrl;
-const EXT = { 'video/mp4':'mp4', 'video/quicktime':'mov', 'video/webm':'webm', 'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp' };
-async function store(file, maxMB) {
-  if (!EXT[file.type]) throw new Error('Ye file type allowed nahi');
-  if (file.size > maxMB * 1048576) throw new Error('File ' + maxMB + 'MB se chhoti honi chahiye');
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const num = n => {
+  n = Number(n) || 0;
+  return n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : n;
+};
+
+const P = {
+home:'M3 11 12 3l9 8M5 10v10h14V10',
+play:'M7 4l13 8-13 8z',
+plus:'M12 5v14M5 12h14',
+msg:'M4 5h16v11H9l-5 4z',
+user:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-7 15-7 16 0',
+crown:'M3 7l5 5 4-7 4 7 5-5-2 12H5z',
+up:'M7 18a5 5 0 1 1 1-10 6 6 0 0 1 11 3 4 4 0 0 1-1 7M12 20v-9m-4 3 4-4 4 4'
+};
+const ic = n => `<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+
+const ok = async query => {
+  const result = await query;
+  if (result.error) throw new Error(result.error.message);
+  return result.data;
+};
+
+const src = file => {
+  if (!file) return '';
+  return sb.storage.from('media').getPublicUrl(file).data.publicUrl;
+};
+
+const EXT = {
+'video/mp4':'mp4',
+'video/quicktime':'mov',
+'video/webm':'webm',
+'image/jpeg':'jpg',
+'image/png':'png',
+'image/webp':'webp'
+};
+
+async function store(file,maxMB) {
+  if (!file || !EXT[file.type]) throw new Error('Ye file type allowed nahi');
+  if (file.size > maxMB*1048576) throw new Error('File '+maxMB+'MB se chhoti honi chahiye');
   const path = `${uid}/${crypto.randomUUID()}.${EXT[file.type]}`;
-  await ok(sb.storage.from('media').upload(path, file, { contentType: file.type }));
+  await ok(sb.storage.from('media').upload(path,file,{contentType:file.type}));
   return path;
 }
-const channelsById = async () => new Map((await ok(sb.from('channels').select('*'))).map(c => [c.id, c]));
-const shape = (v, ch) => ({ id:v.id, title:v.title, file:v.file, short:v.short, comments:v.comments, download:v.download,
-  likes:v.like_count, views:v.view_count, liked:v.liked, saved:v.saved, channel:ch.get(v.owner) });
-const oneChannel = async id => ok(sb.from('channels').select('*').eq('id', id).single());
-const oneVideo = async id => shape(await ok(sb.from('feed').select('*').eq('id', id).single()), await channelsById());
-async function toggle(table, col, val, on) {
-  if (on) await ok(sb.from(table).delete().eq(col, val).eq('user_id', uid));
-  else await ok(sb.from(table).insert({ [col]: val }));
+
+const channelsById = async () => {
+  const rows = await ok(sb.from('channels').select('*'));
+  return new Map((rows || []).map(c=>[c.id,c]));
+};
+
+const shape = (v,ch) => ({
+  id:v.id,
+  title:v.title,
+  file:v.file,
+  short:v.short,
+  comments:v.comments,
+  download:v.download,
+  likes:v.like_count || 0,
+  views:v.view_count || 0,
+  liked:!!v.liked,
+  saved:!!v.saved,
+  channel:ch.get(v.owner) || {id:v.owner,name:'Unknown channel',logo:null}
+});
+
+const oneChannel = async id => {
+  const data = await ok(
+    sb.from('channels').select('*').eq('id',id).maybeSingle()
+  );
+  if (!data) throw new Error('Channel nahi mila. Supabase channels table aur trigger check karein.');
+  return data;
+};
+
+const oneVideo = async id => {
+  const video = await ok(
+    sb.from('feed').select('*').eq('id',id).maybeSingle()
+  );
+  if (!video) throw new Error('Video nahi mili.');
+  return shape(video,await channelsById());
+};
+
+async function toggle(table,col,val,on) {
+  if (on) {
+    await ok(sb.from(table).delete().eq(col,val).eq('user_id',uid));
+  } else {
+    await ok(sb.from(table).insert({[col]:val,user_id:uid}));
+  }
 }
 
-async function api(path, method = 'GET', body) {
-  const [route, query] = path.split('?'), p = route.split('/'), q = new URLSearchParams(query);
+async function api(path,method='GET',body) {
+  if (!sb) throw new Error('Supabase connection nahi hai.');
+
+  const [route,query] = path.split('?');
+  const p = route.split('/');
+  const q = new URLSearchParams(query || '');
+
   if (p[0] === 'signup' || p[0] === 'login') {
-    const cred = { email: body.login.trim(), password: body.password };
-    const r = p[0] === 'signup'
-      ? await ok(sb.auth.signUp({ ...cred, options: { data: { name: body.name } } }))
+    const cred = {
+      email:body.login.trim(),
+      password:body.password
+    };
+    const result = p[0] === 'signup'
+      ? await ok(sb.auth.signUp({...cred,options:{data:{name:body.name}}}))
       : await ok(sb.auth.signInWithPassword(cred));
-    if (!r.session) throw new Error('Supabase mein "Confirm email" band karein, phir Login karein');
-    uid = r.session.user.id;
-    return { user: await oneChannel(uid) };
+
+    if (!result.session) {
+      throw new Error('Supabase mein email confirmation required hai. Email confirm karein, phir login karein.');
+    }
+
+    uid = result.session.user.id;
+    return {user:await oneChannel(uid)};
   }
+
   if (p[0] === 'logout') return ok(sb.auth.signOut());
+
   if (p[0] === 'me') return oneChannel(uid);
-  if (p[0] === 'stats') { await ok(sb.rpc('ping')); return ok(sb.from('stats').select('*').single()) }
-  if (p[0] === 'profile') {
-    const change = { bio: body.bio.slice(0, 150) };
-    if (body.name.trim()) change.name = body.name.trim().slice(0, 40);
-    await ok(sb.from('profiles').update(change).eq('id', uid)); return oneChannel(uid);
+
+  // Stats: single() hata diya gaya hai.
+  // Ping ya stats table unavailable ho to app phir bhi load hogi.
+  if (p[0] === 'stats') {
+    try {
+      await ok(sb.rpc('ping'));
+    } catch (error) {
+      console.warn('Ping error:',error.message);
+    }
+
+    try {
+      const rows = await ok(sb.from('stats').select('*').limit(1));
+      const s = rows?.[0] || {};
+      return {
+        online:Number(s.online || 0),
+        total:Number(s.total || 0)
+      };
+    } catch (error) {
+      console.warn('Stats error:',error.message);
+      return {online:0,total:0};
+    }
   }
+
+  if (p[0] === 'profile') {
+    const change = {bio:(body.bio || '').slice(0,150)};
+    if (body.name?.trim()) change.name = body.name.trim().slice(0,40);
+    await ok(sb.from('profiles').update(change).eq('id',uid));
+    return oneChannel(uid);
+  }
+
   if (p[0] === 'logo' || p[0] === 'banner') {
-    const old = (await oneChannel(uid))[p[0]], file = await store(body, 5);
-    await ok(sb.from('profiles').update({ [p[0]]: file }).eq('id', uid));
+    const old = (await oneChannel(uid))[p[0]];
+    const file = await store(body,5);
+    await ok(sb.from('profiles').update({[p[0]]:file}).eq('id',uid));
     if (old) await sb.storage.from('media').remove([old]);
     return oneChannel(uid);
   }
+
   if (p[0] === 'videos' && method === 'PUT') {
-    const file = q.get('yt') ? 'yt:' + q.get('yt') : await store(body, 50);
-    return ok(sb.from('videos').insert({ file, title: q.get('title').trim() || 'Meri video', descr: q.get('desc'), category: q.get('category'),
-      short: q.get('short') === '1', comments: q.get('comments') === '1', download: q.get('download') === '1' }));
+    const yt = q.get('yt');
+    const file = yt ? 'yt:'+yt : await store(body,50);
+    return ok(sb.from('videos').insert({
+      file,
+      title:(q.get('title') || '').trim() || 'Meri video',
+      descr:q.get('desc') || '',
+      category:q.get('category') || 'All',
+      short:q.get('short') === '1',
+      comments:q.get('comments') === '1',
+      download:q.get('download') === '1'
+    }));
   }
+
   if (p[0] === 'videos') {
-    let r = sb.from('feed').select('*').order('created', { ascending: false }).limit(200);
-    if (q.get('owner')) r = r.eq('owner', q.get('owner'));
-    const ch = await channelsById(), s = (q.get('q') || '').trim().toLowerCase();
-    return (await ok(r)).map(v => shape(v, ch)).filter(v => !s || (v.title + ' ' + v.channel.name).toLowerCase().includes(s));
+    let request = sb.from('feed').select('*')
+      .order('created',{ascending:false}).limit(200);
+    if (q.get('owner')) request = request.eq('owner',q.get('owner'));
+
+    const ch = await channelsById();
+    const search = (q.get('q') || '').trim().toLowerCase();
+    return (await ok(request) || [])
+      .map(v=>shape(v,ch))
+      .filter(v=>!search ||
+        (v.title+' '+v.channel.name).toLowerCase().includes(search));
   }
+
   if (p[0] === 'video') {
     const id = p[1];
-    if (p[2] === 'view') { await sb.from('views').insert({ video_id: id }); return }
+
+    if (p[2] === 'view') {
+      await ok(sb.from('views').insert({video_id:id}));
+      return {};
+    }
+
     if (p[2] === 'like' || p[2] === 'save') {
       const v = await oneVideo(id);
-      if (p[2] === 'save') await toggle('saves', 'video_id', id, v.saved);
-      else if (v.channel.id !== uid) await toggle('likes', 'video_id', id, v.liked);
+      if (p[2] === 'save') {
+        await toggle('saves','video_id',id,v.saved);
+      } else if (v.channel.id !== uid) {
+        await toggle('likes','video_id',id,v.liked);
+      }
       return oneVideo(id);
     }
+
     if (p[2] === 'comments') {
-      if (method === 'POST') return ok(sb.from('comments').insert({ video_id: id, body: body.text.trim().slice(0, 300) }));
-      const list = await ok(sb.from('comments').select('*').eq('video_id', id).order('id')), ch = await channelsById();
-      return list.map(c => ({ name: ch.get(c.user_id).name, text: c.body }));
+      if (method === 'POST') {
+        return ok(sb.from('comments').insert({
+          video_id:id,
+          user_id:uid,
+          body:(body.text || '').trim().slice(0,300)
+        }));
+      }
+
+      const list = await ok(
+        sb.from('comments').select('*').eq('video_id',id).order('id')
+      );
+      const ch = await channelsById();
+      return (list || []).map(c=>({
+        name:ch.get(c.user_id)?.name || 'User',
+        text:c.body
+      }));
     }
+
     const v = await oneVideo(id);
-    await ok(sb.from('videos').delete().eq('id', id));
+    await ok(sb.from('videos').delete().eq('id',id));
     if (!isYt(v.file)) await sb.storage.from('media').remove([v.file]);
     return {};
   }
-  if (p[0] === 'channels') return [...(await channelsById()).values()];
+
+  if (p[0] === 'channels') {
+    return [...(await channelsById()).values()];
+  }
+
   if (p[0] === 'channel') {
-    if (p[2] === 'subscribe' && p[1] !== uid) await toggle('subs', 'channel_id', p[1], (await oneChannel(p[1])).subscribed);
+    if (p[2] === 'subscribe' && p[1] !== uid) {
+      const channel = await oneChannel(p[1]);
+      await toggle('subs','channel_id',p[1],!!channel.subscribed);
+    }
     return oneChannel(p[1]);
   }
+
   if (p[0] === 'messages') {
-    const o = p[1];
-    if (method === 'POST') await ok(sb.from('messages').insert({ receiver: o, body: body.text.trim().slice(0, 500) }));
-    const list = await ok(sb.from('messages').select('*').or(`and(sender.eq.${uid},receiver.eq.${o}),and(sender.eq.${o},receiver.eq.${uid})`).order('id'));
-    return list.map(m => ({ mine: m.sender === uid, text: m.body }));
+    const other = p[1];
+
+    if (method === 'POST') {
+      await ok(sb.from('messages').insert({
+        sender:uid,
+        receiver:other,
+        body:(body.text || '').trim().slice(0,500)
+      }));
+    }
+
+    const list = await ok(
+      sb.from('messages').select('*')
+      .or(`and(sender.eq.${uid},receiver.eq.${other}),and(sender.eq.${other},receiver.eq.${uid})`)
+      .order('id')
+    );
+
+    return (list || []).map(m=>({
+      mine:m.sender === uid,
+      text:m.body
+    }));
   }
+
   if (p[0] === 'monetization') {
-    const c = await oneChannel(uid), goals = { subs:1000, views:10000, likes:500 }, have = { subs:c.subscribers, views:c.views, likes:c.likes };
-    return { goals, have, eligible: Object.keys(goals).every(k => have[k] >= goals[k]), earnings: 0 };
+    const c = await oneChannel(uid);
+    const goals = {subs:1000,views:10000,likes:500};
+    const have = {
+      subs:Number(c.subscribers || 0),
+      views:Number(c.views || 0),
+      likes:Number(c.likes || 0)
+    };
+    return {
+      goals,
+      have,
+      eligible:Object.keys(goals).every(k=>have[k]>=goals[k]),
+      earnings:0
+    };
+  }
+
+  throw new Error('Unknown API route: '+route);
+}
+
+window.addEventListener('unhandledrejection',e=>{
+  console.error('App Error:',e.reason);
+  alert(e.reason?.message || 'Something went wrong');
+});
+
+async function safeRun(fn) {
+  try {
+    await fn();
+  } catch(error) {
+    console.error(error);
+    alert(error.message || 'Kuch ghalat ho gaya');
   }
 }
-window.addEventListener('unhandledrejection', e => alert(e.reason.message));
-async function signOut() { user = null; login() }
-function login(signup) {
-  app.innerHTML = `<div class="login"><span class="dl">DL</span><h1>Dosti Line</h1><b style="color:var(--g)">VIDEO APP</b>
-  <p>Dosti, Videos aur Live — sab ek jagah</p><form>
-  ${signup ? '<input id="nm" placeholder="📺 Channel ka naam" required>' : ''}
-  <input id="lg" type="email" placeholder="📧 Email" required>
-  <input id="pw" type="password" placeholder="🔒 Password (6+)" minlength="6" required>
-  <button class="btn">${signup ? 'Sign Up' : 'Login →'}</button></form>
-  <p style="margin-top:40px">${signup ? 'Account hai?' : "Don't have an account?"} <button id="sw" style="color:var(--g)">${signup ? 'Login' : 'Sign Up'}</button></p>
-  <small>By continuing you agree to our Terms & Privacy Policy</small></div>`;
-  $('#sw').onclick = () => login(!signup);
-  $('form').onsubmit = async e => {
+
+async function signOut() {
+  user = null;
+  uid = null;
+  login();
+}
+
+function login(signup=false) {
+  app.innerHTML = `
+    <div class="login">
+      <span class="dl">DL</span>
+      <h1>Dosti Line</h1>
+      <b style="color:var(--g)">VIDEO APP</b>
+      <p>Dosti, Videos aur Live — sab ek jagah</p>
+      <form id="authForm">
+        ${signup ? '<input id="nm" placeholder="📺 Channel ka naam" required maxlength="40">' : ''}
+        <input id="lg" type="email" placeholder="📧 Email" required>
+        <input id="pw" type="password" placeholder="🔒 Password (6+)" minlength="6" required>
+        <button class="btn" id="authBtn">${signup?'Sign Up':'Login →'}</button>
+      </form>
+      <p style="margin-top:40px">
+        ${signup?'Account hai?':"Don't have an account?"}
+        <button id="sw" style="color:var(--g)">${signup?'Login':'Sign Up'}</button>
+      </p>
+      <small>By continuing you agree to our Terms & Privacy Policy</small>
+    </div>`;
+
+  $('#sw').onclick=()=>login(!signup);
+
+  $('#authForm').onsubmit=async e=>{
     e.preventDefault();
-    const d = await api(signup ? 'signup' : 'login', 'POST', { login: $('#lg').value, password: $('#pw').value, name: $('#nm')?.value });
-    user = d.user;
-    home();
+    const btn=$('#authBtn');
+    btn.disabled=true;
+    btn.textContent='Please wait...';
+
+    await safeRun(async()=>{
+      const d=await api(signup?'signup':'login','POST',{
+        login:$('#lg').value,
+        password:$('#pw').value,
+        name:signup?$('#nm').value:''
+      });
+      user=d.user;
+      await home();
+    });
+
+    if ($('#authBtn')) {
+      btn.disabled=false;
+      btn.textContent=signup?'Sign Up':'Login →';
+    }
   };
 }
 
-function page(tab, html) {
-  const items = [['home','home','Home'],['shorts','play','Shorts'],['upload','plus',''],['messages','msg','Messages'],['profile','user','Profile']];
-  app.innerHTML = html + `<nav>${items.map(([k,i,l]) => `<button data-nav="${k}" class="${k==='upload'?'plus':k===tab?'on':''}">${ic(i)}${l}</button>`).join('')}</nav>`;
-  app.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => ({ home, shorts, upload, messages, profile: () => channelPage(user.id) })[b.dataset.nav]());
-}
-const header = t => `<div class="top"><span class="dl">DL</span><span class="brand">${t}</span><button id="money" title="Monetization" style="color:var(--g)">${ic('crown')}</button></div>`;
-const bindMoney = () => { if ($('#money')) $('#money').onclick = monetization };
+function page(tab,html) {
+  const items=[
+    ['home','home','Home'],
+    ['shorts','play','Shorts'],
+    ['upload','plus',''],
+    ['messages','msg','Messages'],
+    ['profile','user','Profile']
+  ];
 
-const isYt = f => f.startsWith('yt:');
-const ytId = u => (u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/))([A-Za-z0-9_-]{11})/) || [])[1];
-const ytBox = f => `<div class="yt" data-yt="${f.slice(3)}" style="background-image:url(https://i.ytimg.com/vi/${f.slice(3)}/hqdefault.jpg)"><button aria-label="Play">▶</button></div>`;
-const card = v => `<div class="card" data-v="${v.id}">${isYt(v.file) ? ytBox(v.file) : `<video src="${src(v.file)}#t=0.1" controls playsinline preload="metadata"></video>`}
-  <div class="meta"><button data-ch="${v.channel.id}">${logo(v.channel)}</button><div><b>${esc(v.title)}</b>
-  <small><button data-ch="${v.channel.id}" style="color:var(--g)">${esc(v.channel.name)}</button> • <span class="vc">${num(v.views)}</span> views</small></div></div>${actions(v)}</div>`;
-const actions = v => `<div class="acts"><button data-a="like">${v.liked?'❤️':'🤍'} ${num(v.likes)}</button>
-  ${v.comments ? '<button data-a="comment">💬 Comment</button>' : ''}<button data-a="share">↪ Share</button>
-  <button data-a="save">${v.saved?'🔖 Saved':'📑 Save'}</button>
-  ${v.download ? `<a style="color:inherit" href="${src(v.file)}?download">⬇</a>` : ''}
-  ${v.channel.id === user.id ? '<button data-a="del">🗑</button>' : ''}</div>`;
+  app.innerHTML=html+`
+    <nav>
+      ${items.map(([k,i,l])=>`
+        <button data-nav="${k}"
+          class="${k==='upload'?'plus':k===tab?'on':''}">
+          ${ic(i)}${l}
+        </button>
+      `).join('')}
+    </nav>`;
 
-function bindVideos() {
-  app.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => channelPage(b.dataset.ch));
-  app.querySelectorAll('[data-sub]').forEach(b => b.onclick = async () => {
-    const c = await api(`channel/${b.dataset.sub}/subscribe`, 'POST');
-    app.querySelectorAll(`[data-sub="${c.id}"]`).forEach(x => x.textContent = c.subscribed ? 'Subscribed ✓' : 'Subscribe');
-  });
-  app.querySelectorAll('[data-v]').forEach(el => {
-    const vid = el.dataset.v, player = el.querySelector('video');
-    let watched = 0, last = null, sent = false;
-    const box = el.querySelector('.yt');
-    if (box) box.querySelector('button').onclick = () => {
-      box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-      setTimeout(() => { if (box.isConnected) api(`video/${vid}/view`, 'POST') }, 30000);
-    };
-    if (player) player.ontimeupdate = () => {
-      const t = player.currentTime;
-      if (last !== null && t > last && t - last < 1) watched += t - last;
-      last = t;
-      if (!sent && watched >= Math.min(10, player.duration * 0.8)) { sent = true; api(`video/${vid}/view`, 'POST') }
-    };
-    el.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
-      const a = b.dataset.a;
-      if (a === 'like' || a === 'save') {
-        const v = await api(`video/${vid}/${a}`, 'POST');
-        if (a === 'like') b.textContent = (v.liked?'❤️ ':'🤍 ') + num(v.likes); else b.textContent = v.saved ? '🔖 Saved' : '📑 Save';
-      } else if (a === 'comment') {
-        const list = await api(`video/${vid}/comments`);
-        const t = prompt((list.slice(-8).map(c => c.name + ': ' + c.text).join('\n') || 'Abhi koi comment nahi') + '\n\nApna comment likhein:');
-        if (t) await api(`video/${vid}/comments`, 'POST', { text: t });
-      } else if (a === 'share') {
-        const url = box ? 'https://youtu.be/' + box.dataset.yt : player.getAttribute('src').split('#')[0];
-        if (navigator.share) navigator.share({ url }).catch(() => {}); else prompt('Link copy karein', url);
-      } else if (confirm('Video delete karein?')) { await api('video/' + vid, 'DELETE'); el.remove() }
+  app.querySelectorAll('[data-nav]').forEach(b=>{
+    b.onclick=()=>safeRun(async()=>{
+      const actions={
+        home:home,
+        shorts:shorts,
+        upload:upload,
+        messages:messages,
+        profile:()=>channelPage(user.id)
+      };
+      await actions[b.dataset.nav]();
     });
   });
 }
 
-async function home(q = '') {
-  const [vids, chans, st] = await Promise.all([api('videos?q=' + encodeURIComponent(q)), api('channels'), api('stats')]);
-  const found = q ? chans.filter(c => c.name.toLowerCase().includes(q.trim().toLowerCase())) : [];
-  page('home', header('Dosti Line') + `<input id="q" placeholder="🔍 Channel ya video search karein..." value="${esc(q)}">
-    <div class="row"><small>🟢 <span id="on">${st.online}</span> abhi online • 👥 <span id="all">${st.total}</span> total users</small><button id="invite" style="color:var(--g)">🔗 Link bhejein</button></div>
-    ${q ? `<b>Channels</b>${found.map(c => `<button class="box row" style="width:100%;justify-content:flex-start;gap:10px" data-ch="${c.id}">${logo(c)}<span>${esc(c.name)}<br><small>${num(c.subscribers)} subscribers</small></span></button>`).join('') || '<p class="box">Is naam ka koi channel nahi.</p>'}<b>Videos</b>` : ''}
-    <div class="stories">${chans.map(c => `<button data-ch="${c.id}">${logo(c)}${esc(c.id === user.id ? 'My Channel' : c.name.split(' ')[0])}</button>`).join('')}</div>
-    ${vids.map(card).join('') || `<p class="box">${q ? 'Koi video nahi mili.' : 'Abhi koi video nahi. + daba kar pehli video upload karein.'}</p>`}`);
-  $('#q').onchange = e => home(e.target.value);
-  $('#invite').onclick = () => navigator.share ? navigator.share({ url: location.href.split('#')[0] }).catch(() => {}) : prompt('Ye link copy karke bhejein', location.href.split('#')[0]);
-  bindMoney(); bindVideos();
+const header=t=>`
+  <div class="top">
+    <span class="dl">DL</span>
+    <span class="brand">${t}</span>
+    <button id="money" title="Monetization" style="color:var(--g)">
+      ${ic('crown')}
+    </button>
+  </div>`;
+
+const bindMoney=()=>{
+  if ($('#money')) $('#money').onclick=()=>safeRun(monetization);
+};
+
+const isYt=f=>String(f || '').startsWith('yt:');
+
+const ytId=u=>{
+  return (u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/))([A-Za-z0-9_-]{11})/)||[])[1];
+};
+
+const ytBox=f=>`
+  <div class="yt"
+    data-yt="${esc(f.slice(3))}"
+    style="background-image:url(https://i.ytimg.com/vi/${esc(f.slice(3))}/hqdefault.jpg)">
+    <button aria-label="Play">▶</button>
+  </div>`;
+
+const card=v=>`
+  <div class="card" data-v="${esc(v.id)}">
+    ${isYt(v.file)
+      ? ytBox(v.file)
+      : `<video src="${esc(src(v.file))}#t=0.1" controls playsinline preload="metadata"></video>`
+    }
+    <div class="meta">
+      <button data-ch="${esc(v.channel.id)}">${logo(v.channel)}</button>
+      <div>
+        <b>${esc(v.title)}</b>
+        <small>
+          <button data-ch="${esc(v.channel.id)}" style="color:var(--g)">
+            ${esc(v.channel.name)}
+          </button>
+          • <span class="vc">${num(v.views)}</span> views
+        </small>
+      </div>
+    </div>
+    ${actions(v)}
+  </div>`;
+
+const logo=c=>`
+  <span class="dl">
+    ${c.logo?`<img src="${esc(src(c.logo))}" alt="">`:'DL'}
+  </span>`;
+
+const actions=v=>`
+  <div class="acts">
+    <button data-a="like">${v.liked?'❤️':'🤍'} ${num(v.likes)}</button>
+    ${v.comments?'<button data-a="comment">💬 Comment</button>':''}
+    <button data-a="share">↪ Share</button>
+    <button data-a="save">${v.saved?'🔖 Saved':'📑 Save'}</button>
+    ${v.download && !isYt(v.file)
+      ? `<a style="color:inherit" href="${esc(src(v.file))}?download">⬇</a>`
+      : ''}
+    ${v.channel.id===user.id?'<button data-a="del">🗑</button>':''}
+  </div>`;
+
+function bindVideos() {
+  app.querySelectorAll('[data-ch]').forEach(b=>{
+    b.onclick=()=>safeRun(()=>channelPage(b.dataset.ch));
+  });
+
+  app.querySelectorAll('[data-sub]').forEach(b=>{
+    b.onclick=()=>safeRun(async()=>{
+      const c=await api(`channel/${b.dataset.sub}/subscribe`,'POST');
+      app.querySelectorAll(`[data-sub="${c.id}"]`).forEach(x=>{
+        x.textContent=c.subscribed?'Subscribed ✓':'Subscribe';
+      });
+    });
+  });
+
+  app.querySelectorAll('[data-v]').forEach(el=>{
+    const vid=el.dataset.v;
+    const player=el.querySelector('video');
+    let watched=0,last=null,sent=false;
+    const box=el.querySelector('.yt');
+
+    if(box) {
+      box.querySelector('button').onclick=()=>{
+        box.innerHTML=`
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(box.dataset.yt)}?autoplay=1&playsinline=1"
+            allow="autoplay; encrypted-media; fullscreen"
+            allowfullscreen>
+          </iframe>`;
+        setTimeout(()=>{
+          if(box.isConnected) safeRun(()=>api(`video/${vid}/view`,'POST'));
+        },30000);
+      };
+    }
+
+    if(player) {
+      player.ontimeupdate=()=>{
+        const t=player.currentTime;
+        if(last!==null && t>last && t-last<1) watched+=t-last;
+        last=t;
+
+        if(!sent && Number.isFinite(player.duration) &&
+           watched>=Math.min(10,player.duration*0.8)) {
+          sent=true;
+          safeRun(()=>api(`video/${vid}/view`,'POST'));
+        }
+      };
+    }
+
+    el.querySelectorAll('[data-a]').forEach(b=>{
+      b.onclick=()=>safeRun(async()=>{
+        const a=b.dataset.a;
+
+        if(a==='like'||a==='save') {
+          const v=await api(`video/${vid}/${a}`,'POST');
+          if(a==='like') {
+            b.textContent=(v.liked?'❤️ ':'🤍 ')+num(v.likes);
+          } else {
+            b.textContent=v.saved?'🔖 Saved':'📑 Save';
+          }
+        } else if(a==='comment') {
+          const list=await api(`video/${vid}/comments`);
+          const t=prompt(
+            (list.slice(-8).map(c=>c.name+': '+c.text).join('\n')||
+            'Abhi koi comment nahi')+'\n\nApna comment likhein:'
+          );
+          if(t?.trim()) await api(`video/${vid}/comments`,'POST',{text:t});
+        } else if(a==='share') {
+          const url=box
+            ? 'https://youtu.be/'+box.dataset.yt
+            : player?.getAttribute('src')?.split('#')[0];
+
+          if(!url) return;
+          if(navigator.share) {
+            await navigator.share({url}).catch(()=>{});
+          } else {
+            prompt('Link copy karein',url);
+          }
+        } else if(a==='del') {
+          if(confirm('Video delete karein?')) {
+            await api('video/'+vid,'DELETE');
+            el.remove();
+          }
+        }
+      });
+    });
+  });
+}
+
+async function home(q='') {
+  const [vids,chans,st]=await Promise.all([
+    api('videos?q='+encodeURIComponent(q)),
+    api('channels'),
+    api('stats')
+  ]);
+
+  const found=q
+    ? chans.filter(c=>(c.name||'').toLowerCase().includes(q.trim().toLowerCase()))
+    : [];
+
+  page('home',header('Dosti Line')+`
+    <input id="q" placeholder="🔍 Channel ya video search karein..." value="${esc(q)}">
+    <div class="row">
+      <small>
+        🟢 <span id="on">${st.online}</span> abhi online
+        • 👥 <span id="all">${st.total}</span> total users
+      </small>
+      <button id="invite" style="color:var(--g)">🔗 Link bhejein</button>
+    </div>
+
+    ${q?`
+      <b>Channels</b>
+      ${found.map(c=>`
+        <button class="box row" style="width:100%;justify-content:flex-start;gap:10px" data-ch="${esc(c.id)}">
+          ${logo(c)}
+          <span>${esc(c.name)}<br><small>${num(c.subscribers)} subscribers</small></span>
+        </button>
+      `).join('')||'<p class="box">Is naam ka koi channel nahi.</p>'}
+      <b>Videos</b>
+    `:''}
+
+    <div class="stories">
+      ${chans.map(c=>`
+        <button data-ch="${esc(c.id)}">
+          ${logo(c)}
+          ${esc(c.id===user.id?'My Channel':(c.name||'User').split(' ')[0])}
+        </button>
+      `).join('')}
+    </div>
+
+    ${vids.map(card).join('')||
+      `<p class="box">${q?'Koi video nahi mili.':'Abhi koi video nahi. + daba kar pehli video upload karein.'}</p>`}
+  `);
+
+  $('#q').onchange=e=>safeRun(()=>home(e.target.value));
+
+  $('#invite').onclick=()=>{
+    const url=location.href.split('#')[0];
+    if(navigator.share) {
+      navigator.share({url}).catch(()=>{});
+    } else {
+      prompt('Ye link copy karke bhejein',url);
+    }
+  };
+
+  bindMoney();
+  bindVideos();
 }
 
 async function shorts() {
-  const vids = (await api('videos')).filter(v => v.short);
-  page('shorts', header('Shorts') + `<div class="shorts">${vids.map(v => `<div class="short" data-v="${v.id}">
-    ${isYt(v.file) ? ytBox(v.file) : `<video src="${src(v.file)}#t=0.1" playsinline loop preload="metadata"></video>`}
-    <div class="side"><button data-a="like">${v.liked?'❤️':'🤍'} ${num(v.likes)}</button>${v.comments?'<button data-a="comment">💬</button>':''}
-    <button data-a="share">↪</button><button data-a="save">${v.saved?'🔖':'📑'}</button></div>
-    <div class="cap"><button data-ch="${v.channel.id}"><b>@${esc(v.channel.name)}</b></button> ${v.channel.id === user.id ? '' : `<button data-sub="${v.channel.id}" style="background:var(--gg);color:#1a1200;border-radius:16px;padding:4px 12px;font-weight:700;text-shadow:none">${v.channel.subscribed ? 'Subscribed ✓' : 'Subscribe'}</button>`}<br>${esc(v.title)}</div></div>`).join('') || '<p class="box">Abhi koi short nahi.</p>'}</div>`);
-  bindMoney(); bindVideos();
-  const seen = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .6 });
-  app.querySelectorAll('.short video').forEach(v => { seen.observe(v); v.onclick = () => v.paused ? v.play() : v.pause() });
+  const vids=(await api('videos')).filter(v=>v.short);
+
+  page('shorts',header('Shorts')+`
+    <div class="shorts">
+      ${vids.map(v=>`
+        <div class="short" data-v="${esc(v.id)}">
+          ${isYt(v.file)
+            ? ytBox(v.file)
+            : `<video src="${esc(src(v.file))}#t=0.1" playsinline loop preload="metadata"></video>`
+          }
+          <div class="side">
+            <button data-a="like">${v.liked?'❤️':'🤍'} ${num(v.likes)}</button>
+            ${v.comments?'<button data-a="comment">💬</button>':''}
+            <button data-a="share">↪</button>
+            <button data-a="save">${v.saved?'🔖':'📑'}</button>
+          </div>
+          <div class="cap">
+            <button data-ch="${esc(v.channel.id)}">
+              <b>@${esc(v.channel.name)}</b>
+            </button>
+            ${v.channel.id===user.id?'':`
+              <button data-sub="${esc(v.channel.id)}"
+                style="background:var(--gg);color:#1a1200;border-radius:16px;padding:4px 12px;font-weight:700">
+                ${v.channel.subscribed?'Subscribed ✓':'Subscribe'}
+              </button>
+            `}
+            <br>${esc(v.title)}
+          </div>
+        </div>
+      `).join('')||'<p class="box">Abhi koi short nahi.</p>'}
+    </div>
+  `);
+
+  bindMoney();
+  bindVideos();
+
+  if('IntersectionObserver' in window) {
+    const seen=new IntersectionObserver(es=>{
+      es.forEach(e=>{
+        if(e.isIntersecting) e.target.play().catch(()=>{});
+        else e.target.pause();
+      });
+    },{threshold:.6});
+
+    app.querySelectorAll('.short video').forEach(v=>{
+      seen.observe(v);
+      v.onclick=()=>v.paused?v.play():v.pause();
+    });
+  }
 }
 
 function upload() {
-  let cat = 'All';
-  const sw = (k, label, on) => `<label class="row">${label}<input type="checkbox" id="${k}" ${on?'checked':''}></label>`;
-  page('upload', `<div class="top"><button data-back>‹</button><b style="font-size:18px">Upload Video</b></div>
-    <label class="drop">${ic('up')}<br><span id="fn">Tap to upload video</span><br><small>MP4, MOV (50MB tak)</small><input type="file" id="f" accept="video/mp4,video/quicktime,video/webm" hidden></label>
-    <p style="margin:8px 0 0;color:var(--g)">Lambi video? YouTube par daal kar uska link yahan paste karein:</p><input id="yt" placeholder="https://youtu.be/...">
-    <input id="t" placeholder="Enter video title..." maxlength="100"><textarea id="d" placeholder="Describe your video..."></textarea>
-    <div class="chips">${['All','Music','Vlog','Comedy','Live'].map(c => `<button class="${c==='All'?'on':''}">${c}</button>`).join('')}</div>
-    ${sw('comments','💬 Allow comments',1)}${sw('download','🔔 Allow download')}${sw('short','▶ Shorts mein dikhayein')}
-    <button class="btn" id="go">⬆ Upload Now</button>`);
-  $('[data-back]').onclick = () => home();
-  $('#f').onchange = e => $('#fn').textContent = e.target.files[0]?.name || 'Tap to upload video';
-  app.querySelectorAll('.chips button').forEach(b => b.onclick = () => { app.querySelector('.chips .on').classList.remove('on'); b.classList.add('on'); cat = b.textContent });
-  $('#go').onclick = async () => {
-    const link = $('#yt').value.trim(), yt = ytId(link), f = $('#f').files[0];
-    if (link && !yt) return alert('YouTube ka sahi link paste karein');
-    if (!yt && !f) return alert('Pehle video chunein ya YouTube link dein');
-    const q = new URLSearchParams({ title: $('#t').value, desc: $('#d').value, category: cat });
-    for (const k of ['comments','download','short']) q.set(k, $('#'+k).checked ? 1 : 0);
-    if (yt) { q.set('yt', yt); q.set('download', 0) }
-    const btn = $('#go'); btn.disabled = true; btn.textContent = 'Upload ho rahi hai...';
-    try { await api('videos?' + q, 'PUT', yt ? null : f); home() }
-    finally { btn.disabled = false; btn.textContent = '⬆ Upload Now' }
+  let cat='All';
+
+  const sw=(k,label,on)=>`
+    <label class="row">${label}
+      <input type="checkbox" id="${k}" ${on?'checked':''}>
+    </label>`;
+
+  page('upload',`
+    <div class="top">
+      <button data-back>‹</button>
+      <b style="font-size:18px">Upload Video</b>
+    </div>
+
+    <label class="drop">
+      ${ic('up')}<br>
+      <span id="fn">Tap to upload video</span><br>
+      <small>MP4, MOV, WEBM (50MB tak)</small>
+      <input type="file" id="f" accept="video/mp4,video/quicktime,video/webm" hidden>
+    </label>
+
+    <p style="margin:8px 0 0;color:var(--g)">
+      Lambi video? YouTube par daal kar uska link yahan paste karein:
+    </p>
+    <input id="yt" placeholder="https://youtu.be/...">
+    <input id="t" placeholder="Enter video title..." maxlength="100">
+    <textarea id="d" placeholder="Describe your video..."></textarea>
+
+    <div class="chips">
+      ${['All','Music','Vlog','Comedy','Live'].map(c=>`
+        <button class="${c==='All'?'on':''}">${c}</button>
+      `).join('')}
+    </div>
+
+    ${sw('comments','💬 Allow comments',true)}
+    ${sw('download','🔔 Allow download',false)}
+    ${sw('short','▶ Shorts mein dikhayein',false)}
+
+    <button class="btn" id="go">⬆ Upload Now</button>
+  `);
+
+  $('[data-back]').onclick=()=>safeRun(()=>home());
+
+  $('#f').onchange=e=>{
+    $('#fn').textContent=e.target.files[0]?.name||'Tap to upload video';
   };
+
+  app.querySelectorAll('.chips button').forEach(b=>{
+    b.onclick=()=>{
+      app.querySelector('.chips .on')?.classList.remove('on');
+      b.classList.add('on');
+      cat=b.textContent;
+    };
+  });
+
+  $('#go').onclick=()=>safeRun(async()=>{
+    const link=$('#yt').value.trim();
+    const yt=ytId(link);
+    const file=$('#f').files[0];
+
+    if(link&&!yt) throw new Error('YouTube ka sahi link paste karein');
+    if(!yt&&!file) throw new Error('Pehle video chunein ya YouTube link dein');
+
+    const q=new URLSearchParams({
+      title:$('#t').value,
+      desc:$('#d').value,
+      category:cat
+    });
+
+    for(const k of ['comments','download','short']) {
+      q.set(k,$('#'+k).checked?'1':'0');
+    }
+
+    if(yt) {
+      q.set('yt',yt);
+      q.set('download','0');
+    }
+
+    const btn=$('#go');
+    btn.disabled=true;
+    btn.textContent='Upload ho rahi hai...';
+
+    try {
+      await api('videos?'+q,'PUT',yt?null:file);
+      alert('Video upload ho gayi!');
+      await home();
+    } finally {
+      if($('#go')) {
+        btn.disabled=false;
+        btn.textContent='⬆ Upload Now';
+      }
+    }
+  });
 }
 
-async function channelPage(cid, tab = 'Videos') {
-  const [c, all] = await Promise.all([api('channel/' + cid), api('videos?owner=' + cid)]);
-  const mine = c.id === user.id;
-  const list = tab === 'Shorts' ? all.filter(v => v.short) : all;
-  page(mine ? 'profile' : '', `<div class="banner" ${c.banner ? `style="background-image:url(${src(c.banner)})"` : ''}></div>
-    <div class="head">${logo(c)}<h2>${esc(c.name)}</h2><small>${num(c.subscribers)} subscribers</small><p>${esc(c.bio)}</p></div>
-    ${mine ? `<button class="btn" id="edit">✏️ Channel Edit karein</button><button class="btn out" id="mon">👑 Monetization</button>
-      <div id="form" class="box" hidden><label>Channel ka naam<input id="nm" value="${esc(c.name)}" maxlength="40"></label>
-      <label>Bio<input id="bio" value="${esc(c.bio)}" maxlength="150"></label><button class="btn" id="sv">Save</button>
-      <label>Logo tabdeel karein<input type="file" id="logo" accept="image/png,image/jpeg,image/webp"></label>
-      <label>Banner tabdeel karein<input type="file" id="banner" accept="image/png,image/jpeg,image/webp"></label>
-      <button class="btn out" id="bye">Logout</button></div>`
-    : `<button class="btn ${c.subscribed?'out':''}" id="sub">${c.subscribed?'Subscribed ✓':'Subscribe'}</button><button class="btn out" id="msg">💬 Message</button>`}
-    <div class="stats"><div>Videos<br><b>${c.videos}</b></div><div>Subscribers<br><b>${num(c.subscribers)}</b></div><div>Likes<br><b>${num(c.likes)}</b></div></div>
-    <div class="tabs">${['Videos','Shorts','About'].map(t => `<button data-t="${t}" class="${t===tab?'on':''}">${t}</button>`).join('')}</div>
-    ${tab === 'About' ? `<p class="box">${esc(c.bio || 'Koi bio nahi')}<br><small>${num(c.views)} total views</small></p>` : list.map(card).join('') || '<p class="box">Koi video nahi.</p>'}`);
+async function channelPage(cid,tab='Videos') {
+  const [c,all]=await Promise.all([
+    api('channel/'+cid),
+    api('videos?owner='+encodeURIComponent(cid))
+  ]);
+
+  const mine=c.id===user.id;
+  const list=tab==='Shorts'?all.filter(v=>v.short):all;
+
+  page(mine?'profile':'',`
+    <div class="banner"
+      ${c.banner?`style="background-image:url('${esc(src(c.banner))}')"`:''}>
+    </div>
+
+    <div class="head">
+      ${logo(c)}
+      <h2>${esc(c.name)}</h2>
+      <small>${num(c.subscribers)} subscribers</small>
+      <p>${esc(c.bio)}</p>
+    </div>
+
+    ${mine?`
+      <button class="btn" id="edit">✏️ Channel Edit karein</button>
+      <button class="btn out" id="mon">👑 Monetization</button>
+
+      <div id="form" class="box" hidden>
+        <label>Channel ka naam
+          <input id="nm" value="${esc(c.name)}" maxlength="40">
+        </label>
+        <label>Bio
+          <input id="bio" value="${esc(c.bio)}" maxlength="150">
+        </label>
+        <button class="btn" id="sv">Save</button>
+        <label>Logo tabdeel karein
+          <input type="file" id="logo" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <label>Banner tabdeel karein
+          <input type="file" id="banner" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <button class="btn out" id="bye">Logout</button>
+      </div>
+    `:`
+      <button class="btn ${c.subscribed?'out':''}" id="sub">
+        ${c.subscribed?'Subscribed ✓':'Subscribe'}
+      </button>
+      <button class="btn out" id="msg">💬 Message</button>
+    `}
+
+    <div class="stats">
+      <div>Videos<br><b>${c.videos||0}</b></div>
+      <div>Subscribers<br><b>${num(c.subscribers)}</b></div>
+      <div>Likes<br><b>${num(c.likes)}</b></div>
+    </div>
+
+    <div class="tabs">
+      ${['Videos','Shorts','About'].map(t=>`
+        <button data-t="${t}" class="${t===tab?'on':''}">${t}</button>
+      `).join('')}
+    </div>
+
+    ${tab==='About'
+      ? `<p class="box">${esc(c.bio||'Koi bio nahi')}<br><small>${num(c.views)} total views</small></p>`
+      : list.map(card).join('')||'<p class="box">Koi video nahi.</p>'
+    }
+  `);
+
   bindVideos();
-  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => channelPage(cid, b.dataset.t));
-  if (!mine) {
-    $('#sub').onclick = async () => { await api(`channel/${cid}/subscribe`, 'POST'); channelPage(cid, tab) };
-    $('#msg').onclick = () => chat(c);
+
+  app.querySelectorAll('[data-t]').forEach(b=>{
+    b.onclick=()=>safeRun(()=>channelPage(cid,b.dataset.t));
+  });
+
+  if(!mine) {
+    $('#sub').onclick=()=>safeRun(async()=>{
+      await api(`channel/${cid}/subscribe`,'POST');
+      await channelPage(cid,tab);
+    });
+
+    $('#msg').onclick=()=>safeRun(()=>chat(c));
     return;
   }
-  $('#edit').onclick = () => $('#form').hidden = !$('#form').hidden;
-  $('#mon').onclick = monetization;
-  $('#sv').onclick = async () => { user = await api('profile', 'POST', { name: $('#nm').value, bio: $('#bio').value }); channelPage(cid) };
-  for (const k of ['logo','banner']) $('#'+k).onchange = async e => {
-    const f = e.target.files[0]; if (f) { user = await api(k, 'PUT', f, f.type); channelPage(cid) }
-  };
-  $('#bye').onclick = async () => { await api('logout', 'POST'); signOut() };
+
+  $('#edit').onclick=()=>$('#form').hidden=!$('#form').hidden;
+  $('#mon').onclick=()=>safeRun(monetization);
+
+  $('#sv').onclick=()=>safeRun(async()=>{
+    user=await api('profile','POST',{
+      name:$('#nm').value,
+      bio:$('#bio').value
+    });
+    await channelPage(cid);
+  });
+
+  for(const k of ['logo','banner']) {
+    $('#'+k).onchange=e=>safeRun(async()=>{
+      const file=e.target.files[0];
+      if(file) {
+        user=await api(k,'PUT',file);
+        await channelPage(cid);
+      }
+    });
+  }
+
+  $('#bye').onclick=()=>safeRun(async()=>{
+    await api('logout','POST');
+    await signOut();
+  });
 }
 
 async function monetization() {
-  const m = await api('monetization');
-  const rows = [['subs','👥','Subscribers'],['views','👁','Views'],['likes','💛','Likes']];
-  const pct = k => Math.min(100, m.have[k] / m.goals[k] * 100);
-  page('profile', header('Monetization') + `<div class="box" style="border-color:var(--g)"><b>👑 ${m.eligible ? 'Mubarak ho!' : 'Goals mukammal karein'}</b><br><small>Kamai unlock karne ke liye teeno shartein poori karein</small></div>
-    ${rows.map(([k,i,l]) => `<div class="box"><div class="row"><span>${i} <b>${m.goals[k]}</b> ${l}</span><span>${m.have[k]} / ${m.goals[k]} ${m.have[k] >= m.goals[k] ? '✅' : ''}</span></div><div class="bar"><div style="width:${pct(k)}%"></div></div></div>`).join('')}
-    <div class="box" style="text-align:center;border-color:var(--g)">Monetization Status<button class="btn ${m.eligible?'':'out'}">${m.eligible ? 'Eligible ✓' : 'Abhi Eligible Nahi'}</button></div>
-    <div class="box">Earnings<h2>PKR ${m.earnings}</h2><small>Asal kamai ke liye ads/payment service jorni hogi</small></div>`);
+  const m=await api('monetization');
+  const rows=[
+    ['subs','👥','Subscribers'],
+    ['views','👁','Views'],
+    ['likes','💛','Likes']
+  ];
+
+  const pct=k=>Math.min(100,m.have[k]/m.goals[k]*100);
+
+  page('profile',header('Monetization')+`
+    <div class="box" style="border-color:var(--g)">
+      <b>👑 ${m.eligible?'Mubarak ho!':'Goals mukammal karein'}</b><br>
+      <small>Kamai unlock karne ke liye teeno shartein poori karein</small>
+    </div>
+
+    ${rows.map(([k,i,l])=>`
+      <div class="box">
+        <div class="row">
+          <span>${i} <b>${m.goals[k]}</b> ${l}</span>
+          <span>${m.have[k]} / ${m.goals[k]} ${m.have[k]>=m.goals[k]?'✅':''}</span>
+        </div>
+        <div class="bar">
+          <div style="width:${pct(k)}%"></div>
+        </div>
+      </div>
+    `).join('')}
+
+    <div class="box" style="text-align:center;border-color:var(--g)">
+      Monetization Status
+      <button class="btn ${m.eligible?'':'out'}">
+        ${m.eligible?'Eligible ✓':'Abhi Eligible Nahi'}
+      </button>
+    </div>
+
+    <div class="box">
+      Earnings
+      <h2>PKR ${m.earnings}</h2>
+      <small>Asal kamai ke liye ads/payment service jorni hogi</small>
+    </div>
+  `);
+
   bindMoney();
 }
 
 async function messages() {
-  const chans = (await api('channels')).filter(c => c.id !== user.id);
-  page('messages', header('Messages') + (chans.map(c => `<button class="box row" style="width:100%;justify-content:flex-start;gap:10px" data-c="${c.id}">${logo(c)}${esc(c.name)}</button>`).join('') || '<p class="box">Abhi koi dost nahi.</p>'));
-  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => chat(chans.find(c => c.id === b.dataset.c)));
+  const chans=(await api('channels')).filter(c=>c.id!==user.id);
+
+  page('messages',header('Messages')+
+    (chans.map(c=>`
+      <button class="box row"
+        style="width:100%;justify-content:flex-start;gap:10px"
+        data-c="${esc(c.id)}">
+        ${logo(c)}${esc(c.name)}
+      </button>
+    `).join('')||'<p class="box">Abhi koi dost nahi.</p>')
+  );
+
+  app.querySelectorAll('[data-c]').forEach(b=>{
+    b.onclick=()=>safeRun(()=>chat(chans.find(c=>c.id===b.dataset.c)));
+  });
+
   bindMoney();
 }
+
 async function chat(c) {
-  const list = await api('messages/' + c.id);
-  page('messages', `<div class="top"><button data-back>‹</button>${logo(c)}<b>${esc(c.name)}</b><button id="re">↻</button></div>
-    ${list.map(m => `<div class="box" style="margin-${m.mine?'left':'right'}:50px">${esc(m.text)}</div>`).join('')}
-    <form><input id="tx" placeholder="Message likhein..." required><button class="btn">Send</button></form>`);
-  $('[data-back]').onclick = messages; $('#re').onclick = () => chat(c);
-  $('form').onsubmit = async e => { e.preventDefault(); await api('messages/' + c.id, 'POST', { text: $('#tx').value }); chat(c) };
+  if(!c) return;
+
+  const list=await api('messages/'+c.id);
+
+  page('messages',`
+    <div class="top">
+      <button data-back>‹</button>
+      ${logo(c)}
+      <b>${esc(c.name)}</b>
+      <button id="re">↻</button>
+    </div>
+
+    ${list.map(m=>`
+      <div class="box" style="margin-${m.mine?'left':'right'}:50px">
+        ${esc(m.text)}
+      </div>
+    `).join('')}
+
+    <form id="chatForm">
+      <input id="tx" placeholder="Message likhein..." required maxlength="500">
+      <button class="btn">Send</button>
+    </form>
+  `);
+
+  $('[data-back]').onclick=()=>safeRun(messages);
+  $('#re').onclick=()=>safeRun(()=>chat(c));
+
+  $('#chatForm').onsubmit=e=>{
+    e.preventDefault();
+    safeRun(async()=>{
+      const text=$('#tx').value.trim();
+      if(!text) return;
+      await api('messages/'+c.id,'POST',{text});
+      await chat(c);
+    });
+  };
 }
 
-(async () => {
-  const { data } = await sb.auth.getSession();
-  if (!data.session) return login();
-  uid = data.session.user.id; user = await api('me'); home();
+// APP START
+(async()=>{
+  try {
+    if(!sb) throw new Error('Supabase connection nahi hai.');
+
+    const {data,error}=await sb.auth.getSession();
+    if(error) throw error;
+
+    if(!data.session) {
+      login();
+      return;
+    }
+
+    uid=data.session.user.id;
+    user=await api('me');
+    await home();
+
+  } catch(error) {
+    console.error('Startup Error:',error);
+    alert('App Error: '+error.message);
+    login();
+  }
 })();
 </script>
 </body>
